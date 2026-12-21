@@ -64,6 +64,28 @@ val LocalIsPrefEnabled = staticCompositionLocalOf { true }
 val LocalIsPrefVisible = staticCompositionLocalOf { true }
 
 /**
+ * Holds the icons to use for switch preference thumbs.
+ *
+ * @property checked The icon shown when the switch is on.
+ * @property unchecked The icon shown when the switch is off.
+ *
+ * @since 0.6.0
+ */
+data class SwitchPrefIcons(
+    val checked: ImageVector? = null,
+    val unchecked: ImageVector? = null,
+)
+
+/**
+ * Composition local for customizable switch thumb icons.
+ * If not provided, defaults to check/cross icons.
+ *
+ * @since 0.6.0
+ */
+val LocalSwitchPrefIcons =
+    staticCompositionLocalOf { SwitchPrefIcons() }
+
+/**
  * Preference UI scope which allows access to the current datastore model.
  *
  * @property prefs The current datastore model.
