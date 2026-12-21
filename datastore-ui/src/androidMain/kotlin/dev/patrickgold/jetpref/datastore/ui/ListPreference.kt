@@ -258,6 +258,9 @@ fun <V : Any> ListPreference(
     val (tmpSwitchPrefValue, setTmpSwitchPrefValue) = remember { mutableStateOf(false) }
     var isDialogOpen by remember { mutableStateOf(false) }
 
+    val checkedIcon = switchCheckedIcon ?: Icons.Filled.Check
+    val uncheckedIcon = switchUncheckedIcon ?: Icons.Filled.Close
+
     Preference(
         modifier = modifier,
         shapes = shapes,
@@ -302,8 +305,8 @@ fun <V : Any> ListPreference(
                         enabled = LocalIsPrefEnabled.current,
                         thumbContent = {
                             Icon(
-                                imageVector = if (switchPrefValue.value)
-                                Icons.Filled.Check else Icons.Filled.Close,
+                                imageVector = if (switchPrefValue.value) checkedIcon
+                                else uncheckedIcon,
                                 contentDescription = null,
                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                                 )
@@ -355,8 +358,8 @@ fun <V : Any> ListPreference(
                         enabled = true,
                         thumbContent = {
                             Icon(
-                                imageVector = if (tmpSwitchPrefValue)
-                                Icons.Filled.Check else Icons.Filled.Close,
+                                imageVector = if (tmpSwitchPrefValue) checkedIcon
+                                else uncheckedIcon,
                                 contentDescription = null,
                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                                 )
