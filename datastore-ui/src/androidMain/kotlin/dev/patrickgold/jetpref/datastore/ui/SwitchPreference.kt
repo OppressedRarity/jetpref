@@ -66,17 +66,19 @@ fun SwitchPreference(
     summary: String? = null,
     summaryOn: String? = null,
     summaryOff: String? = null,
+    switchCheckedIcon: ImageVector? = LocalSwitchPrefIcons.current.checked,
+    switchUncheckedIcon: ImageVector? = LocalSwitchPrefIcons.current.unchecked,
     enabledIf: PreferenceDataEvaluator = { true },
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     val scope = rememberCoroutineScope()
     val prefValue by pref.collectAsState()
+    val checkedIcon = switchCheckedIcon ?: Icons.Filled.Check
+    val uncheckedIcon = switchUncheckedIcon ?: Icons.Filled.Close
 
     Preference(
         onClick = {
-            scope.launch {
-                pref.set(!prefValue)
-            }
+            scope.launch { pref.set(!prefValue) }
         },
         modifier = modifier,
         shapes = shapes,
@@ -91,17 +93,18 @@ fun SwitchPreference(
         },
         trailing = {
             Switch(
-                modifier = Modifier.size(LocalViewConfiguration.current.minimumTouchTargetSize),
+                modifier = Modifier.size(
+                    LocalViewConfiguration.current.minimumTouchTargetSize
+                ),
                 checked = prefValue,
                 onCheckedChange = null,
                 enabled = LocalIsPrefEnabled.current,
                 thumbContent = {
                     Icon(
-                        imageVector = if (prefValue)
-                        Icons.Filled.Check else Icons.Filled.Close,
+                        imageVector = if (prefValue) checkedIcon else uncheckedIcon,
                         contentDescription = null,
                         modifier = Modifier.size(SwitchDefaults.IconSize),
-                        )
+                    )
                 }
             )
         },
