@@ -23,8 +23,7 @@ jobs:
 
       - name: Format
         run: ktlint --format \
-          "datastore-ui/src/androidMain/kotlin/dev/patrickgold/jetpref/datastore/ui/SwitchPreference.kt"
-
+          "datastore-ui/src/androidMain/kotlin/dev/patrickgold/jetpref/datastore/ui/ListPreference.kt"
       - name: Commit
         if: github.event_name == 'push'
         uses: stefanzweifel/git-auto-commit-action@v7
