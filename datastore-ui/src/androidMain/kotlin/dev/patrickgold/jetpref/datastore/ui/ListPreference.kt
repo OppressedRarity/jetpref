@@ -94,7 +94,6 @@ data class ListPreferenceEntry<V : Any>(
  */
 interface ListPreferenceEntriesScope<V : Any> {
     /**
-    fun entry(key: V, label: String)
      * Creates an entry without a description.
      *
      * @since 0.1.0
