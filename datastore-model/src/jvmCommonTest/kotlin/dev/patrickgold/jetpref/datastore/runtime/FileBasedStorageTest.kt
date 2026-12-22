@@ -16,8 +16,8 @@
 
 package dev.patrickgold.jetpref.datastore.runtime
 
-import com.example.tests.assertIsSuccess
 import com.example.tests.assertIsFailure
+import com.example.tests.assertIsSuccess
 import dev.patrickgold.jetpref.datastore.annotations.Preferences
 import dev.patrickgold.jetpref.datastore.jetprefDataStoreOf
 import dev.patrickgold.jetpref.datastore.model.PreferenceModel
@@ -34,14 +34,16 @@ import kotlin.test.assertEquals
 
 @Preferences
 abstract class ModelForFileBasedStorage : PreferenceModel() {
-    val integer = int(
-        key = "integer",
-        default = 0,
-    )
-    val string = string(
-        key = "string",
-        default = "",
-    )
+    val integer =
+        int(
+            key = "integer",
+            default = 0,
+        )
+    val string =
+        string(
+            key = "string",
+            default = "",
+        )
 }
 
 @Suppress("JUnitMalformedDeclaration")
@@ -49,18 +51,23 @@ class FileBasedStorageTest {
     @Nested
     inner class Load {
         @Test
-        fun `datastore file exists`(@TempDir tempDir: Path) = runTest {
+        fun `datastore file exists`(
+            @TempDir tempDir: Path,
+        ) = runTest {
             val datastorePath = tempDir.resolve("datastore_under_test.jetpref")
-            datastorePath.writeText("""
+            datastorePath.writeText(
+                """
                 i;integer;-567
                 s;string;"the grass is not greener on the moon"
-            """.trimIndent())
+                """.trimIndent(),
+            )
             val fileBasedStorage = FileBasedStorage(datastorePath.pathString)
             val datastore = jetprefDataStoreOf(ModelForFileBasedStorage::class)
-            datastore.init(
-                loadStrategy = LoadStrategy.UseReader(fileBasedStorage),
-                persistStrategy = PersistStrategy.Disabled,
-            ).assertIsSuccess()
+            datastore
+                .init(
+                    loadStrategy = LoadStrategy.UseReader(fileBasedStorage),
+                    persistStrategy = PersistStrategy.Disabled,
+                ).assertIsSuccess()
 
             val prefs by datastore
             assertEquals(-567, prefs.integer.getOrNull())
@@ -68,14 +75,17 @@ class FileBasedStorageTest {
         }
 
         @Test
-        fun `datastore file does not exist`(@TempDir tempDir: Path) = runTest {
+        fun `datastore file does not exist`(
+            @TempDir tempDir: Path,
+        ) = runTest {
             val datastorePath = tempDir.resolve("datastore_under_test.jetpref")
             val fileBasedStorage = FileBasedStorage(datastorePath.pathString)
             val datastore = jetprefDataStoreOf(ModelForFileBasedStorage::class)
-            datastore.init(
-                loadStrategy = LoadStrategy.UseReader(fileBasedStorage),
-                persistStrategy = PersistStrategy.Disabled,
-            ).assertIsFailure()
+            datastore
+                .init(
+                    loadStrategy = LoadStrategy.UseReader(fileBasedStorage),
+                    persistStrategy = PersistStrategy.Disabled,
+                ).assertIsFailure()
 
             val prefs by datastore
             assertEquals(null, prefs.integer.getOrNull())
@@ -88,32 +98,37 @@ class FileBasedStorageTest {
         suspend fun runDataStoreUnderTest(datastorePath: Path) {
             val fileBasedStorage = FileBasedStorage(datastorePath.pathString)
             val datastore = jetprefDataStoreOf(ModelForFileBasedStorage::class)
-            datastore.init(
-                loadStrategy = LoadStrategy.Disabled,
-                persistStrategy = PersistStrategy.UseWriter(fileBasedStorage),
-            ).assertIsSuccess()
+            datastore
+                .init(
+                    loadStrategy = LoadStrategy.Disabled,
+                    persistStrategy = PersistStrategy.UseWriter(fileBasedStorage),
+                ).assertIsSuccess()
             val prefs by datastore
 
             prefs.string.set("test string").assertIsSuccess()
             assertEquals(
-                expected = """
-                s;string;"test string"
-            """.trimIndent(),
+                expected =
+                    """
+                    s;string;"test string"
+                    """.trimIndent(),
                 actual = datastorePath.readText().trim(),
             )
 
             prefs.integer.set(46).assertIsSuccess()
             assertEquals(
-                expected = """
-                i;integer;46
-                s;string;"test string"
-            """.trimIndent(),
+                expected =
+                    """
+                    i;integer;46
+                    s;string;"test string"
+                    """.trimIndent(),
                 actual = datastorePath.readText().trim(),
             )
         }
 
         @Test
-        fun `datastore file exists`(@TempDir tempDir: Path) = runTest {
+        fun `datastore file exists`(
+            @TempDir tempDir: Path,
+        ) = runTest {
             Files.createDirectories(tempDir)
             val datastorePath = tempDir.resolve("datastore_under_test.jetpref")
             datastorePath.writeText("b;boolean;false\n")
@@ -121,28 +136,36 @@ class FileBasedStorageTest {
         }
 
         @Test
-        fun `datastore file does not exists, all parent dirs exist`(@TempDir tempDir: Path) = runTest {
+        fun `datastore file does not exists, all parent dirs exist`(
+            @TempDir tempDir: Path,
+        ) = runTest {
             Files.createDirectories(tempDir)
             val datastorePath = tempDir.resolve("datastore_under_test.jetpref")
             runDataStoreUnderTest(datastorePath)
         }
 
         @Test
-        fun `datastore file does not exists, one parent level dir does not exist`(@TempDir tempDir: Path) = runTest {
+        fun `datastore file does not exists, one parent level dir does not exist`(
+            @TempDir tempDir: Path,
+        ) = runTest {
             Files.createDirectories(tempDir)
-            val datastorePath = tempDir
-                .resolve("level1")
-                .resolve("datastore_under_test.jetpref")
+            val datastorePath =
+                tempDir
+                    .resolve("level1")
+                    .resolve("datastore_under_test.jetpref")
             runDataStoreUnderTest(datastorePath)
         }
 
         @Test
-        fun `datastore file does not exists, two parent level dirs do not exist`(@TempDir tempDir: Path) = runTest {
+        fun `datastore file does not exists, two parent level dirs do not exist`(
+            @TempDir tempDir: Path,
+        ) = runTest {
             Files.createDirectories(tempDir)
-            val datastorePath = tempDir
-                .resolve("level1")
-                .resolve("level2")
-                .resolve("datastore_under_test.jetpref")
+            val datastorePath =
+                tempDir
+                    .resolve("level1")
+                    .resolve("level2")
+                    .resolve("datastore_under_test.jetpref")
             runDataStoreUnderTest(datastorePath)
         }
     }

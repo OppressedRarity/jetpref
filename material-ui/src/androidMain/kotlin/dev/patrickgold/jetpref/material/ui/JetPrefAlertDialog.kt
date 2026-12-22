@@ -132,17 +132,19 @@ fun JetPrefAlertDialog(
         properties = properties,
     ) {
         Card(
-            modifier = modifier
-                .padding(all = 16.dp)
-                .widthIn(
-                    min = JetPrefAlertDialogDefaults.MinDialogWidth,
-                    max = JetPrefAlertDialogDefaults.MaxDialogWidth,
-                ),
+            modifier =
+                modifier
+                    .padding(all = 16.dp)
+                    .widthIn(
+                        min = JetPrefAlertDialogDefaults.MinDialogWidth,
+                        max = JetPrefAlertDialogDefaults.MaxDialogWidth,
+                    ),
             shape = shape,
-            colors = CardDefaults.cardColors(
-                containerColor = containerColor,
-                contentColor = textContentColor,
-            ),
+            colors =
+                CardDefaults.cardColors(
+                    containerColor = containerColor,
+                    contentColor = textContentColor,
+                ),
         ) {
             Column {
                 Row(
@@ -161,11 +163,12 @@ fun JetPrefAlertDialog(
                     trailingIconTitle()
                 }
                 Box(
-                    modifier = Modifier
-                        .padding(contentPadding)
-                        .weight(1.0f, fill = false)
-                        .fillMaxWidth()
-                        .then(scrollModifier),
+                    modifier =
+                        Modifier
+                            .padding(contentPadding)
+                            .weight(1.0f, fill = false)
+                            .fillMaxWidth()
+                            .then(scrollModifier),
                 ) {
                     content()
                 }

@@ -60,14 +60,13 @@ abstract class PreferenceModel {
     protected fun boolean(
         @PreferenceKey key: String,
         default: Boolean,
-    ): PreferenceData<Boolean> {
-        return preferenceDataOf(
+    ): PreferenceData<Boolean> =
+        preferenceDataOf(
             key = key,
             default = default,
             type = PreferenceType.boolean(),
             serializer = BooleanPreferenceSerializer,
         )
-    }
 
     /**
      * Declare a `double` preference entry. Its [key] must be unique within this preference model.
@@ -80,14 +79,13 @@ abstract class PreferenceModel {
     protected fun double(
         @PreferenceKey key: String,
         default: Double,
-    ): PreferenceData<Double> {
-        return preferenceDataOf(
+    ): PreferenceData<Double> =
+        preferenceDataOf(
             key = key,
             default = default,
             type = PreferenceType.double(),
             serializer = DoublePreferenceSerializer,
         )
-    }
 
     /**
      * Declare a `float` preference entry. Its [key] must be unique within this preference model.
@@ -100,14 +98,13 @@ abstract class PreferenceModel {
     protected fun float(
         @PreferenceKey key: String,
         default: Float,
-    ): PreferenceData<Float> {
-        return preferenceDataOf(
+    ): PreferenceData<Float> =
+        preferenceDataOf(
             key = key,
             default = default,
             type = PreferenceType.float(),
             serializer = FloatPreferenceSerializer,
         )
-    }
 
     /**
      * Declare an `int` preference entry. Its [key] must be unique within this preference model.
@@ -120,14 +117,13 @@ abstract class PreferenceModel {
     protected fun int(
         @PreferenceKey key: String,
         default: Int,
-    ): PreferenceData<Int> {
-        return preferenceDataOf(
+    ): PreferenceData<Int> =
+        preferenceDataOf(
             key = key,
             default = default,
             type = PreferenceType.integer(),
             serializer = IntPreferenceSerializer,
         )
-    }
 
     /**
      * Declare a `long` preference entry. Its [key] must be unique within this preference model.
@@ -140,14 +136,13 @@ abstract class PreferenceModel {
     protected fun long(
         @PreferenceKey key: String,
         default: Long,
-    ): PreferenceData<Long> {
-        return preferenceDataOf(
+    ): PreferenceData<Long> =
+        preferenceDataOf(
             key = key,
             default = default,
             type = PreferenceType.long(),
             serializer = LongPreferenceSerializer,
         )
-    }
 
     /**
      * Declare a `string` preference entry. Its [key] must be unique within this preference model.
@@ -160,14 +155,13 @@ abstract class PreferenceModel {
     protected fun string(
         @PreferenceKey key: String,
         default: String,
-    ): PreferenceData<String> {
-        return preferenceDataOf(
+    ): PreferenceData<String> =
+        preferenceDataOf(
             key = key,
             default = default,
             type = PreferenceType.string(),
             serializer = StringPreferenceSerializer,
         )
-    }
 
     /**
      * Declare a custom preference entry. Its [key] must be unique within this preference model.
@@ -186,14 +180,13 @@ abstract class PreferenceModel {
         @PreferenceKey key: String,
         default: V,
         serializer: PreferenceSerializer<V>,
-    ): PreferenceData<V> {
-        return preferenceDataOf(
+    ): PreferenceData<V> =
+        preferenceDataOf(
             key = key,
             default = default,
             type = PreferenceType.string(),
             serializer = serializer,
         )
-    }
 
     /**
      * Declare a `enum` preference entry. Its [key] must be unique within this preference model.
@@ -209,19 +202,17 @@ abstract class PreferenceModel {
         @PreferenceKey key: String,
         default: V,
     ): PreferenceData<V> {
-        val serializer = object : PreferenceSerializer<V> {
-            override fun serialize(value: V): String {
-                return value.toString()
-            }
+        val serializer =
+            object : PreferenceSerializer<V> {
+                override fun serialize(value: V): String = value.toString()
 
-            override fun deserialize(value: String): V? {
-                return try {
-                    enumValueOf<V>(value)
-                } catch (_: Exception) {
-                    null
-                }
+                override fun deserialize(value: String): V? =
+                    try {
+                        enumValueOf<V>(value)
+                    } catch (_: Exception) {
+                        null
+                    }
             }
-        }
         return custom(key, default, serializer)
     }
 
@@ -238,9 +229,7 @@ abstract class PreferenceModel {
     protected fun localTime(
         @PreferenceKey key: String,
         default: LocalTime,
-    ): PreferenceData<LocalTime> {
-        return custom(key, default, LocalTimePreferenceSerializer)
-    }
+    ): PreferenceData<LocalTime> = custom(key, default, LocalTimePreferenceSerializer)
 
     /**
      * Called for each entry during the loading process to allow for potential migration of preference entries. In
@@ -270,8 +259,6 @@ abstract class PreferenceModel {
         val type: PreferenceType,
         val key: String,
     ) {
-        override fun toString(): String {
-            return "$type/$key"
-        }
+        override fun toString(): String = "$type/$key"
     }
 }

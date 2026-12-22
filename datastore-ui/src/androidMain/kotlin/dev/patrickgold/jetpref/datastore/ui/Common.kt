@@ -24,23 +24,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
-
 @Composable
 internal fun maybeJetIcon(
     imageVector: ImageVector?,
     iconSpaceReserved: Boolean,
     contentDescription: String? = null,
-): @Composable (() -> Unit)? {
-    return when {
-        imageVector != null -> ({
-            Icon(
-                imageVector = imageVector,
-                contentDescription = contentDescription,
+): @Composable (() -> Unit)? =
+    when {
+        imageVector != null -> {
+            (
+                {
+                    Icon(
+                        imageVector = imageVector,
+                        contentDescription = contentDescription,
+                    )
+                }
             )
-        })
-        iconSpaceReserved -> ({
-            Spacer(modifier = Modifier.width(24.dp))
-        })
-        else -> null
+        }
+
+        iconSpaceReserved -> {
+            (
+                {
+                    Spacer(modifier = Modifier.width(24.dp))
+                }
+            )
+        }
+
+        else -> {
+            null
+        }
     }
-}

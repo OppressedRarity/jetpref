@@ -41,31 +41,33 @@ import dev.patrickgold.jetpref.material.ui.rememberJetPrefColorPickerState
 
 @OptIn(ExperimentalJetPrefMaterial3Ui::class)
 @Composable
-fun ColorPickerDemoScreen() = ScrollablePreferenceLayout(
-    dataStore = AppPrefsStore,
-    modifier = Modifier.fillMaxSize(),
-) {
-    var color by remember { mutableStateOf(Color.Red) }
-    Column(modifier = Modifier.padding(all = 16.dp)) {
-        val colorPickerState = rememberJetPrefColorPickerState(initColor = color)
+fun ColorPickerDemoScreen() =
+    ScrollablePreferenceLayout(
+        dataStore = AppPrefsStore,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        var color by remember { mutableStateOf(Color.Red) }
+        Column(modifier = Modifier.padding(all = 16.dp)) {
+            val colorPickerState = rememberJetPrefColorPickerState(initColor = color)
 
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp)
-                .checkeredBackground(),
-            color = color,
-        ) {
-            Text(
-                modifier = Modifier.padding(16.dp),
-                text = "Color state outside the picker.",
-                color = if (ColorUtils.calculateLuminance(color.toArgb()) > 0.179f) Color.Black else Color.White,
+            Surface(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
+                        .checkeredBackground(),
+                color = color,
+            ) {
+                Text(
+                    modifier = Modifier.padding(16.dp),
+                    text = "Color state outside the picker.",
+                    color = if (ColorUtils.calculateLuminance(color.toArgb()) > 0.179f) Color.Black else Color.White,
+                )
+            }
+
+            JetPrefColorPicker(
+                state = colorPickerState,
+                onColorChange = { color = it },
             )
         }
-
-        JetPrefColorPicker(
-            state = colorPickerState,
-            onColorChange = { color = it },
-        )
     }
-}

@@ -20,11 +20,12 @@ internal object StringEncoder {
     fun encode(str: String): String {
         val sb = StringBuilder()
         sb.append("\"")
-        sb.append(str
-            .replace("\\", "\\\\")
-            .replace("\r", "\\r")
-            .replace("\n", "\\n")
-            .replace("\"", "\\\"")
+        sb.append(
+            str
+                .replace("\\", "\\\\")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n")
+                .replace("\"", "\\\""),
         )
         sb.append("\"")
         return sb.toString()

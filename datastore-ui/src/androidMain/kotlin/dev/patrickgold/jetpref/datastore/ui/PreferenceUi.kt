@@ -39,7 +39,8 @@ import dev.patrickgold.jetpref.datastore.runtime.DataStore
 @Target(AnnotationTarget.TYPE)
 annotation class PreferenceUiScopeDsl
 
-typealias PreferenceUiContent<T> = @Composable @PreferenceUiScopeDsl PreferenceUiScope<T>.() -> Unit
+typealias PreferenceUiContent<T> =
+    @Composable @PreferenceUiScopeDsl PreferenceUiScope<T>.() -> Unit
 
 /**
  * Composition local for the global setting if all sub-preference composables should reserve an icon space.
@@ -131,10 +132,11 @@ fun <T : PreferenceModel> PreferenceLayout(
     ) {
         Column(modifier = modifier) {
             val prefModel by dataStore
-            val preferenceScope = PreferenceUiScope(
-                prefs = prefModel,
-                columnScope = this,
-            )
+            val preferenceScope =
+                PreferenceUiScope(
+                    prefs = prefModel,
+                    columnScope = this,
+                )
             content(preferenceScope)
         }
     }
@@ -207,10 +209,11 @@ fun <T : PreferenceModel> PreferenceUiScope<T>.PreferenceGroup(
 ) {
     if (LocalIsPrefVisible.current && visibleIf(PreferenceDataEvaluatorScope)) {
         Column(modifier = modifier) {
-            val preferenceScope = PreferenceUiScope(
-                prefs = this@PreferenceGroup.prefs,
-                columnScope = this@Column,
-            )
+            val preferenceScope =
+                PreferenceUiScope(
+                    prefs = this@PreferenceGroup.prefs,
+                    columnScope = this@Column,
+                )
             CompositionLocalProvider(
                 LocalIconSpaceReserved provides iconSpaceReserved,
                 LocalIsPrefEnabled provides enabledIf(PreferenceDataEvaluatorScope),
@@ -218,13 +221,15 @@ fun <T : PreferenceModel> PreferenceUiScope<T>.PreferenceGroup(
             ) {
                 ListItem(
                     leadingContent = maybeJetIcon(imageVector = icon, iconSpaceReserved = iconSpaceReserved),
-                    headlineContent = { Text(
-                        text = title,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    ) },
+                    headlineContent = {
+                        Text(
+                            text = title,
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                 )
                 content(preferenceScope)
             }

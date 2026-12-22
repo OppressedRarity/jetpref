@@ -103,11 +103,12 @@ fun TextFieldPreference(
     )
 
     if (isDialogOpen) {
-        val validationResult = remember(localPrefValue) {
-            runCatching {
-                validateValue(transformValue(localPrefValue))
+        val validationResult =
+            remember(localPrefValue) {
+                runCatching {
+                    validateValue(transformValue(localPrefValue))
+                }
             }
-        }
         JetPrefAlertDialog(
             title = title,
             confirmLabel = dialogStrings.confirmLabel,
@@ -131,11 +132,12 @@ fun TextFieldPreference(
             },
         ) {
             Column {
-                val message = remember(validationResult) {
-                    validationResult.exceptionOrNull()?.let { error ->
-                        error.localizedMessage ?: error.message
+                val message =
+                    remember(validationResult) {
+                        validationResult.exceptionOrNull()?.let { error ->
+                            error.localizedMessage ?: error.message
+                        }
                     }
-                }
                 JetPrefTextField(
                     value = localPrefValue,
                     onValueChange = { localPrefValue = it },

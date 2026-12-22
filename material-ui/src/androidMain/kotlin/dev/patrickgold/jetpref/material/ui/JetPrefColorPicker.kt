@@ -130,35 +130,37 @@ fun JetPrefColorPicker(
         }
     }
 
-    val grayedOutModifier = remember(state.isEditorMode) {
-        if (state.isEditorMode) {
-            Modifier.alpha(0.5f)
-        } else {
-            Modifier
+    val grayedOutModifier =
+        remember(state.isEditorMode) {
+            if (state.isEditorMode) {
+                Modifier.alpha(0.5f)
+            } else {
+                Modifier
+            }
         }
-    }
 
     Column(modifier = modifier) {
         SaturationValueBox(grayedOutModifier, onColorChange, state, strokeColor, saturationValueAspectRatio)
         Row(
-            modifier = Modifier
-                .then(grayedOutModifier)
-                .fillMaxWidth()
-                .padding(start = 2.dp, top = 12.dp),
+            modifier =
+                Modifier
+                    .then(grayedOutModifier)
+                    .fillMaxWidth()
+                    .padding(start = 2.dp, top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                modifier = Modifier
-                    .padding(end = 16.dp)
-                    .size(PreviewSize)
-                    .clip(CircleShape)
-                    .checkeredBackground()
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outline,
-                        shape = CircleShape
-                    )
-                    .padding(1.dp),
+                modifier =
+                    Modifier
+                        .padding(end = 16.dp)
+                        .size(PreviewSize)
+                        .clip(CircleShape)
+                        .checkeredBackground()
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outline,
+                            shape = CircleShape,
+                        ).padding(1.dp),
                 color = state.rememberColor(),
                 content = { },
             )
@@ -173,17 +175,19 @@ fun JetPrefColorPicker(
         if (editorFieldVisible) {
             var selectedRepresentation by remember(initialRepresentation) { mutableStateOf(initialRepresentation) }
             val color = state.rememberColor()
-            val colorField = remember(color, selectedRepresentation, withAlpha) {
-                TextFieldValue(selectedRepresentation.formatColor(color, withAlpha))
-            }
+            val colorField =
+                remember(color, selectedRepresentation, withAlpha) {
+                    TextFieldValue(selectedRepresentation.formatColor(color, withAlpha))
+                }
             var isEditorError by remember(state.isEditorMode) { mutableStateOf(false) }
             var editorColorField by remember(state.isEditorMode) {
                 mutableStateOf(TextFieldValue(colorField.text, TextRange(colorField.text.length)))
             }
             JetPrefTextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(TextRowPadding),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(TextRowPadding),
                 value = if (state.isEditorMode) editorColorField else colorField,
                 onValueChange = { editorColorField = it },
                 readOnly = !state.isEditorMode,
@@ -240,29 +244,31 @@ fun Modifier.checkeredBackground(
     gridSize: Dp = Dp.Unspecified,
     evenColor: Color = Color.Unspecified,
     oddColor: Color = Color.Unspecified,
-): Modifier = composed {
-    val even = evenColor.takeOrElse { MaterialTheme.colorScheme.onBackground.copy(alpha = 0.16078432f) }
-    val odd = oddColor.takeOrElse { Color.Transparent }
+): Modifier =
+    composed {
+        val even = evenColor.takeOrElse { MaterialTheme.colorScheme.onBackground.copy(alpha = 0.16078432f) }
+        val odd = oddColor.takeOrElse { Color.Transparent }
 
-    this.drawBehind {
-        val gridSizePx = gridSize.takeOrElse { SliderTrackHeight / 2f }.toPx()
-        val cellCountX = ceil(this.size.width / gridSizePx).toInt()
-        val cellCountY = ceil(this.size.height / gridSizePx).toInt()
-        for (i in 0 until cellCountX) {
-            for (j in 0 until cellCountY) {
-                val color = if ((i + j) % 2 == 0) even else odd
+        this.drawBehind {
+            val gridSizePx = gridSize.takeOrElse { SliderTrackHeight / 2f }.toPx()
+            val cellCountX = ceil(this.size.width / gridSizePx).toInt()
+            val cellCountY = ceil(this.size.height / gridSizePx).toInt()
+            for (i in 0 until cellCountX) {
+                for (j in 0 until cellCountY) {
+                    val color = if ((i + j) % 2 == 0) even else odd
 
-                val x = i * gridSizePx
-                val y = j * gridSizePx
-                val size = Size(
-                    width = if (i + 1 < cellCountX) gridSizePx else this.size.width % gridSizePx,
-                    height = if (j + 1 < cellCountY) gridSizePx else this.size.height % gridSizePx,
-                )
-                drawRect(color, Offset(x, y), size)
+                    val x = i * gridSizePx
+                    val y = j * gridSizePx
+                    val size =
+                        Size(
+                            width = if (i + 1 < cellCountX) gridSizePx else this.size.width % gridSizePx,
+                            height = if (j + 1 < cellCountY) gridSizePx else this.size.height % gridSizePx,
+                        )
+                    drawRect(color, Offset(x, y), size)
+                }
             }
         }
     }
-}
 
 @Composable
 private fun HueBar(
@@ -271,34 +277,37 @@ private fun HueBar(
     strokeColor: Color,
 ) = with(LocalDensity.current) {
     BoxWithConstraints(
-        modifier = Modifier
-            .padding(SliderPadding)
-            .fillMaxWidth()
-            .height(SliderTrackHeight),
+        modifier =
+            Modifier
+                .padding(SliderPadding)
+                .fillMaxWidth()
+                .height(SliderTrackHeight),
     ) {
         val width = this.constraints.maxWidth
         val height = this.constraints.maxHeight
-        val hueBarShader = remember(width, height) {
-            HueBarShader(width, height)
-        }
-
-        val inputModifier = Modifier.pointerInput(hueBarShader, state.isEditorMode) {
-            if (state.isEditorMode) return@pointerInput
-
-            fun updateSlider(newPosition: Offset) {
-                state.setHue(newPosition.x, width.toFloat())
-                onColorChange(state.color())
+        val hueBarShader =
+            remember(width, height) {
+                HueBarShader(width, height)
             }
 
-            awaitEachGesture {
-                val down = awaitFirstDown()
-                updateSlider(down.position)
-                drag(down.id) { change ->
-                    if (change.positionChange() != Offset.Zero) change.consume()
-                    updateSlider(change.position)
+        val inputModifier =
+            Modifier.pointerInput(hueBarShader, state.isEditorMode) {
+                if (state.isEditorMode) return@pointerInput
+
+                fun updateSlider(newPosition: Offset) {
+                    state.setHue(newPosition.x, width.toFloat())
+                    onColorChange(state.color())
+                }
+
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    updateSlider(down.position)
+                    drag(down.id) { change ->
+                        if (change.positionChange() != Offset.Zero) change.consume()
+                        updateSlider(change.position)
+                    }
                 }
             }
-        }
 
         ColorSlider(
             modifier = inputModifier.padding(),
@@ -318,35 +327,38 @@ fun AlphaBar(
     strokeColor: Color,
 ) = with(LocalDensity.current) {
     BoxWithConstraints(
-        modifier = Modifier
-            .padding(SliderPadding)
-            .fillMaxWidth()
-            .height(SliderTrackHeight),
+        modifier =
+            Modifier
+                .padding(SliderPadding)
+                .fillMaxWidth()
+                .height(SliderTrackHeight),
     ) {
         val width = this.constraints.maxWidth
         val height = this.constraints.maxHeight
         val colorWithoutAlpha = state.rememberColorWithoutAlpha()
-        val alphaBarShader = remember(width, height, colorWithoutAlpha) {
-            AlphaBarShader(width, height, colorWithoutAlpha)
-        }
-
-        val inputModifier = Modifier.pointerInput(alphaBarShader, state.isEditorMode) {
-            if (state.isEditorMode) return@pointerInput
-
-            fun updateSlider(newPosition: Offset) {
-                state.setAlpha(newPosition.x, width.toFloat())
-                onColorChange(state.color())
+        val alphaBarShader =
+            remember(width, height, colorWithoutAlpha) {
+                AlphaBarShader(width, height, colorWithoutAlpha)
             }
 
-            awaitEachGesture {
-                val down = awaitFirstDown()
-                updateSlider(down.position)
-                drag(down.id) { change ->
-                    if (change.positionChange() != Offset.Zero) change.consume()
-                    updateSlider(change.position)
+        val inputModifier =
+            Modifier.pointerInput(alphaBarShader, state.isEditorMode) {
+                if (state.isEditorMode) return@pointerInput
+
+                fun updateSlider(newPosition: Offset) {
+                    state.setAlpha(newPosition.x, width.toFloat())
+                    onColorChange(state.color())
+                }
+
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    updateSlider(down.position)
+                    drag(down.id) { change ->
+                        if (change.positionChange() != Offset.Zero) change.consume()
+                        updateSlider(change.position)
+                    }
                 }
             }
-        }
 
         ColorSlider(
             modifier = inputModifier,
@@ -369,43 +381,47 @@ private fun SaturationValueBox(
     aspectRatio: Float,
 ) = with(LocalDensity.current) {
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(aspectRatio),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .aspectRatio(aspectRatio),
     ) {
         val width = this.constraints.maxWidth
         val height = this.constraints.maxHeight
         val hueColor = state.rememberHueColor()
-        val satValBox = remember(width, height, hueColor) {
-            SaturationValueBoxShader(width, height, hueColor)
-        }
-
-        val inputModifier = Modifier.pointerInput(satValBox, state.isEditorMode) {
-            if (state.isEditorMode) return@pointerInput
-
-            fun updateBox(newPosition: Offset) {
-                state.setSaturation(newPosition.x, width.toFloat())
-                state.setValue(newPosition.y, height.toFloat())
-                onColorChange(state.color())
+        val satValBox =
+            remember(width, height, hueColor) {
+                SaturationValueBoxShader(width, height, hueColor)
             }
 
-            awaitEachGesture {
-                val down = awaitFirstDown()
-                updateBox(down.position)
-                drag(down.id) { change ->
-                    if (change.positionChange() != Offset.Zero) change.consume()
-                    updateBox(change.position)
+        val inputModifier =
+            Modifier.pointerInput(satValBox, state.isEditorMode) {
+                if (state.isEditorMode) return@pointerInput
+
+                fun updateBox(newPosition: Offset) {
+                    state.setSaturation(newPosition.x, width.toFloat())
+                    state.setValue(newPosition.y, height.toFloat())
+                    onColorChange(state.color())
+                }
+
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    updateBox(down.position)
+                    drag(down.id) { change ->
+                        if (change.positionChange() != Offset.Zero) change.consume()
+                        updateBox(change.position)
+                    }
                 }
             }
-        }
 
         Box(
             modifier = inputModifier.matchParentSize(),
         ) {
             Image(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clip(OutlinedTextFieldDefaults.shape),
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .clip(OutlinedTextFieldDefaults.shape),
                 contentDescription = null,
                 bitmap = satValBox.image,
             )
@@ -436,10 +452,11 @@ private fun ColorSlider(
         contentAlignment = Alignment.CenterStart,
     ) {
         Image(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(CircleShape)
-                .then(if (checkeredBackground) Modifier.checkeredBackground() else Modifier),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .then(if (checkeredBackground) Modifier.checkeredBackground() else Modifier),
             contentDescription = null,
             bitmap = bitmap,
         )
@@ -464,10 +481,11 @@ private fun Thumb(
     thumbPositionY: Dp = 0.dp,
 ) {
     Surface(
-        modifier = modifier
-            .requiredSize(SliderThumbSize)
-            .offset(x = thumbPositionX, y = thumbPositionY)
-            .pointerInteropFilter { false },
+        modifier =
+            modifier
+                .requiredSize(SliderThumbSize)
+                .offset(x = thumbPositionX, y = thumbPositionY)
+                .pointerInteropFilter { false },
         shape = CircleShape,
         color = fillColor.compositeOver(Color.White),
         border = BorderStroke(SliderThumbBorderSize, strokeColor),
@@ -482,14 +500,15 @@ private fun Thumb(
  * @since 0.1.0
  */
 @Composable
-fun rememberJetPrefColorPickerState(initColor: Color) = remember<JetPrefColorPickerState> {
-    if (initColor.isSpecified) {
-        val (h, s, v, a) = initColor.toHsv()
-        JetPrefColorPickerStateImpl(h, s, v, a)
-    } else {
-        JetPrefColorPickerStateImpl()
+fun rememberJetPrefColorPickerState(initColor: Color) =
+    remember<JetPrefColorPickerState> {
+        if (initColor.isSpecified) {
+            val (h, s, v, a) = initColor.toHsv()
+            JetPrefColorPickerStateImpl(h, s, v, a)
+        } else {
+            JetPrefColorPickerStateImpl()
+        }
     }
-}
 
 /**
  * Interface for a color picker state, which holds the [hue], [saturation], [value] and [alpha] properties of a color,
@@ -548,9 +567,10 @@ interface JetPrefColorPickerState {
      * @since 0.1.0
      */
     @Composable
-    fun rememberColor(): Color = remember(hue, saturation, value, alpha) {
-        color()
-    }
+    fun rememberColor(): Color =
+        remember(hue, saturation, value, alpha) {
+            color()
+        }
 
     /**
      * Set the [hue], [saturation], [value] and [alpha] properties of this state using provided [color].
@@ -566,35 +586,45 @@ interface JetPrefColorPickerState {
     }
 }
 
-private fun JetPrefColorPickerState.setHue(pos: Float, length: Float) {
+private fun JetPrefColorPickerState.setHue(
+    pos: Float,
+    length: Float,
+) {
     this.hue = (pos / length).coerceIn(ZeroOneRange) * 360f
 }
 
-private fun JetPrefColorPickerState.setSaturation(pos: Float, length: Float) {
+private fun JetPrefColorPickerState.setSaturation(
+    pos: Float,
+    length: Float,
+) {
     this.saturation = (pos / length).coerceIn(ZeroOneRange)
 }
 
-private fun JetPrefColorPickerState.setValue(pos: Float, length: Float) {
+private fun JetPrefColorPickerState.setValue(
+    pos: Float,
+    length: Float,
+) {
     this.value = 1f - (pos / length).coerceIn(ZeroOneRange)
 }
 
-private fun JetPrefColorPickerState.setAlpha(pos: Float, length: Float) {
+private fun JetPrefColorPickerState.setAlpha(
+    pos: Float,
+    length: Float,
+) {
     this.alpha = (pos / length).coerceIn(ZeroOneRange)
 }
 
 @Composable
-private fun JetPrefColorPickerState.rememberHueColor(): Color {
-    return remember(this.hue) {
+private fun JetPrefColorPickerState.rememberHueColor(): Color =
+    remember(this.hue) {
         Color.hsv(this.hue, saturation = 1f, value = 1f)
     }
-}
 
 @Composable
-private fun JetPrefColorPickerState.rememberColorWithoutAlpha(): Color {
-    return remember(this.hue, this.saturation, this.value) {
+private fun JetPrefColorPickerState.rememberColorWithoutAlpha(): Color =
+    remember(this.hue, this.saturation, this.value) {
         Color.hsv(this.hue, this.saturation, this.value)
     }
-}
 
 private class JetPrefColorPickerStateImpl(
     initHue: Float = 0f,
@@ -614,97 +644,119 @@ private interface ShaderBase {
     val image: ImageBitmap
 }
 
-private class HueBarShader(width: Int, height: Int) : ShaderBase {
-    private val hueGradient = LinearGradientShader(
-        from = Offset.Zero,
-        to = Offset(x = width.toFloat(), y = 0f),
-        colors = listOf(
-            Color.Red,
-            Color.Yellow,
-            Color.Green,
-            Color.Cyan,
-            Color.Blue,
-            Color.Magenta,
-            Color.Red,
-        ),
-        colorStops = null,
-    )
-
-    override val image = ImageBitmap(width, height).also { imageBitmap ->
-        val canvas = Canvas(imageBitmap)
-        val paint = Paint().apply { shader = hueGradient }
-        canvas.drawRect(
-            left = 0f,
-            top = 0f,
-            right = width.toFloat(),
-            bottom = height.toFloat(),
-            paint = paint,
+private class HueBarShader(
+    width: Int,
+    height: Int,
+) : ShaderBase {
+    private val hueGradient =
+        LinearGradientShader(
+            from = Offset.Zero,
+            to = Offset(x = width.toFloat(), y = 0f),
+            colors =
+                listOf(
+                    Color.Red,
+                    Color.Yellow,
+                    Color.Green,
+                    Color.Cyan,
+                    Color.Blue,
+                    Color.Magenta,
+                    Color.Red,
+                ),
+            colorStops = null,
         )
-    }
+
+    override val image =
+        ImageBitmap(width, height).also { imageBitmap ->
+            val canvas = Canvas(imageBitmap)
+            val paint = Paint().apply { shader = hueGradient }
+            canvas.drawRect(
+                left = 0f,
+                top = 0f,
+                right = width.toFloat(),
+                bottom = height.toFloat(),
+                paint = paint,
+            )
+        }
 }
 
-private class AlphaBarShader(width: Int, height: Int, colorWithoutAlpha: Color) : ShaderBase {
-    private val alphaGradient = LinearGradientShader(
-        from = Offset.Zero,
-        to = Offset(x = width.toFloat(), y = 0f),
-        colors = listOf(
-            Color.Transparent,
-            colorWithoutAlpha,
-        ),
-        colorStops = null,
-    )
-
-    override val image = ImageBitmap(width, height).also { imageBitmap ->
-        val canvas = Canvas(imageBitmap)
-        val paint = Paint().apply { shader = alphaGradient }
-        canvas.drawRect(
-            left = 0f,
-            top = 0f,
-            right = width.toFloat(),
-            bottom = height.toFloat(),
-            paint = paint,
+private class AlphaBarShader(
+    width: Int,
+    height: Int,
+    colorWithoutAlpha: Color,
+) : ShaderBase {
+    private val alphaGradient =
+        LinearGradientShader(
+            from = Offset.Zero,
+            to = Offset(x = width.toFloat(), y = 0f),
+            colors =
+                listOf(
+                    Color.Transparent,
+                    colorWithoutAlpha,
+                ),
+            colorStops = null,
         )
-    }
+
+    override val image =
+        ImageBitmap(width, height).also { imageBitmap ->
+            val canvas = Canvas(imageBitmap)
+            val paint = Paint().apply { shader = alphaGradient }
+            canvas.drawRect(
+                left = 0f,
+                top = 0f,
+                right = width.toFloat(),
+                bottom = height.toFloat(),
+                paint = paint,
+            )
+        }
 }
 
-private class SaturationValueBoxShader(width: Int, height: Int, hueColor: Color) : ShaderBase {
-    private val saturationGradient = LinearGradientShader(
-        from = Offset.Zero,
-        to = Offset(x = width.toFloat(), y = 0f),
-        colors = listOf(
-            Color.White,
-            hueColor,
-        ),
-        colorStops = null,
-    )
-
-    private val valueGradient = LinearGradientShader(
-        from = Offset(x = 0f, y = height.toFloat()),
-        to = Offset.Zero,
-        colors = listOf(
-            Color.Black,
-            Color.Transparent,
-        ),
-        colorStops = null,
-    )
-
-    override val image = ImageBitmap(width, height).also { imageBitmap ->
-        val canvas = Canvas(imageBitmap)
-        val saturationPaint = Paint().apply { shader = saturationGradient }
-        canvas.drawRect(
-            left = 0f,
-            top = 0f,
-            right = width.toFloat(),
-            bottom = height.toFloat(),
-            paint = saturationPaint,
+private class SaturationValueBoxShader(
+    width: Int,
+    height: Int,
+    hueColor: Color,
+) : ShaderBase {
+    private val saturationGradient =
+        LinearGradientShader(
+            from = Offset.Zero,
+            to = Offset(x = width.toFloat(), y = 0f),
+            colors =
+                listOf(
+                    Color.White,
+                    hueColor,
+                ),
+            colorStops = null,
         )
-        val valuePaint = Paint().apply { shader = valueGradient }
-        canvas.drawRect(
-            left = 0f,
-            top = 0f,
-            right = width.toFloat(),
-            bottom = height.toFloat(),
-            paint = valuePaint,
+
+    private val valueGradient =
+        LinearGradientShader(
+            from = Offset(x = 0f, y = height.toFloat()),
+            to = Offset.Zero,
+            colors =
+                listOf(
+                    Color.Black,
+                    Color.Transparent,
+                ),
+            colorStops = null,
         )
-    }
+
+    override val image =
+        ImageBitmap(width, height).also { imageBitmap ->
+            val canvas = Canvas(imageBitmap)
+            val saturationPaint = Paint().apply { shader = saturationGradient }
+            canvas.drawRect(
+                left = 0f,
+                top = 0f,
+                right = width.toFloat(),
+                bottom = height.toFloat(),
+                paint = saturationPaint,
+            )
+            val valuePaint = Paint().apply { shader = valueGradient }
+            canvas.drawRect(
+                left = 0f,
+                top = 0f,
+                right = width.toFloat(),
+                bottom = height.toFloat(),
+                paint = valuePaint,
+            )
+        }
 }

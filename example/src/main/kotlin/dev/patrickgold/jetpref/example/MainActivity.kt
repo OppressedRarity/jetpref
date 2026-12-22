@@ -37,11 +37,12 @@ class MainActivity : ComponentActivity() {
             val navController = rememberNavController()
 
             val appTheme by prefs.theme.collectAsState()
-            val isDark = when (appTheme) {
-                Theme.AUTO -> isSystemInDarkTheme()
-                Theme.LIGHT -> false
-                Theme.DARK -> true
-            }
+            val isDark =
+                when (appTheme) {
+                    Theme.AUTO -> isSystemInDarkTheme()
+                    Theme.LIGHT -> false
+                    Theme.DARK -> true
+                }
             CompositionLocalProvider(LocalNavController provides navController) {
                 JetPrefTheme(isDark) {
                     // A surface container using the 'background' color from the theme
@@ -65,7 +66,7 @@ fun AppContent(navController: NavHostController) {
         Column {
             TopAppBar(
                 title = { Text(text = "Example JetPref App") },
-                colors = TopAppBarDefaults.topAppBarColors()
+                colors = TopAppBarDefaults.topAppBarColors(),
             )
             NavHost(navController = navController, startDestination = "home") {
                 composable("home") { HomeScreen() }

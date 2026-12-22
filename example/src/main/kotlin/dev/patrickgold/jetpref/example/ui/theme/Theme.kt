@@ -15,17 +15,18 @@ import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.listPrefEntries
 import dev.patrickgold.jetpref.example.AppPrefsStore
 
-private val DarkColorPalette = darkColorScheme(
-    primary = Purple200,
-    secondary = Purple700,
-    tertiary = Teal200
-)
+private val DarkColorPalette =
+    darkColorScheme(
+        primary = Purple200,
+        secondary = Purple700,
+        tertiary = Teal200,
+    )
 
-private val LightColorPalette = lightColorScheme(
-    primary = Purple500,
-    secondary = Purple700,
-    tertiary = Teal200
-
+private val LightColorPalette =
+    lightColorScheme(
+        primary = Purple500,
+        secondary = Purple700,
+        tertiary = Teal200,
     /* Other default colors to override
     background = Color.White,
     surface = Color.White,
@@ -33,66 +34,73 @@ private val LightColorPalette = lightColorScheme(
     onSecondary = Color.Black,
     onBackground = Color.Black,
     onSurface = Color.Black,
-    */
-)
+     */
+    )
 
 @Composable
-private fun colors(darkTheme: Boolean) = if (darkTheme) {
-    DarkColorPalette
-} else {
-    LightColorPalette
-}
+private fun colors(darkTheme: Boolean) =
+    if (darkTheme) {
+        DarkColorPalette
+    } else {
+        LightColorPalette
+    }
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
-private fun dynamicColors(darkTheme: Boolean) = if (darkTheme) {
-    dynamicDarkColorScheme(LocalContext.current)
-} else {
-    dynamicLightColorScheme(LocalContext.current)
-}
+private fun dynamicColors(darkTheme: Boolean) =
+    if (darkTheme) {
+        dynamicDarkColorScheme(LocalContext.current)
+    } else {
+        dynamicLightColorScheme(LocalContext.current)
+    }
 
 @Composable
-fun JetPrefTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-
+fun JetPrefTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     val prefs by AppPrefsStore
     val accentColor = prefs.color1.collectAsState()
 
     val dynamicColors = accentColor.value.isUnspecified
 
-    val colors = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && dynamicColors) {
-        dynamicColors(darkTheme = darkTheme)
-    } else {
-        colors(darkTheme = darkTheme)
-    }
+    val colors =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && dynamicColors) {
+            dynamicColors(darkTheme = darkTheme)
+        } else {
+            colors(darkTheme = darkTheme)
+        }
 
     MaterialTheme(
         colorScheme = colors,
         typography = Typography,
         shapes = Shapes,
-        content = content
+        content = content,
     )
 }
 
 enum class Theme {
     AUTO,
     LIGHT,
-    DARK;
+    DARK,
+    ;
 
     companion object {
         @Composable
-        fun listEntries() = listPrefEntries {
-            entry(
-                key = AUTO,
-                label = "System default",
-            )
-            entry(
-                key = LIGHT,
-                label = "Light",
-            )
-            entry(
-                key = DARK,
-                label = "Dark",
-            )
-        }
+        fun listEntries() =
+            listPrefEntries {
+                entry(
+                    key = AUTO,
+                    label = "System default",
+                )
+                entry(
+                    key = LIGHT,
+                    label = "Light",
+                )
+                entry(
+                    key = DARK,
+                    label = "Dark",
+                )
+            }
     }
 }

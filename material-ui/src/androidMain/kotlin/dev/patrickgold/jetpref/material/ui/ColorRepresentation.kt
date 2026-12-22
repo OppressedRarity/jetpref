@@ -22,20 +22,28 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-enum class ColorRepresentation(val regex: Regex) {
+enum class ColorRepresentation(
+    val regex: Regex,
+) {
     HEX(regex = RegexHelpers.HEX),
     RGB(regex = RegexHelpers.RGB),
-    HSV(regex = RegexHelpers.HSV);
+    HSV(regex = RegexHelpers.HSV),
+    ;
 
-    fun formatColor(color: Color, withAlpha: Boolean): String {
-        return when (this) {
+    fun formatColor(
+        color: Color,
+        withAlpha: Boolean,
+    ): String =
+        when (this) {
             HEX -> {
                 val (r, g, b, a) = color.toRgb()
                 val components = if (withAlpha) listOf(r, g, b, (a * 255).roundToInt()) else listOf(r, g, b)
-                "#" + components.joinToString("") {
-                    String.format(Locale.ROOT, "%02x", it)
-                }
+                "#" +
+                    components.joinToString("") {
+                        String.format(Locale.ROOT, "%02x", it)
+                    }
             }
+
             RGB -> {
                 val (r, g, b, a) = color.toRgb()
                 if (withAlpha) {
@@ -45,6 +53,7 @@ enum class ColorRepresentation(val regex: Regex) {
                     "rgb($r, $g, $b)"
                 }
             }
+
             HSV -> {
                 val (h, s, v, a) = color.toHsv()
                 val hsv = listOf(h.roundToInt(), (s * 100).roundToInt(), (v * 100).roundToInt()).joinToString(", ")
@@ -56,7 +65,6 @@ enum class ColorRepresentation(val regex: Regex) {
                 }
             }
         }
-    }
 
     @Suppress("ConstPropertyName")
     private object RegexHelpers {
@@ -93,14 +101,20 @@ internal fun Color.toHsv(): HsvColor {
     val cMin = min(r, min(g, b))
     val diff = cMax - cMin
 
-    val h = when (cMax) {
-        cMin -> 0f
-        r -> (60 * ((g - b) / diff) + 360) % 360
-        g -> (60 * ((b - r) / diff) + 120) % 360
-        b -> (60 * ((r - g) / diff) + 240) % 360
-        else -> -1f
-    }
-    val s = if (cMax == 0f) { 0f } else { diff / cMax }
+    val h =
+        when (cMax) {
+            cMin -> 0f
+            r -> (60 * ((g - b) / diff) + 360) % 360
+            g -> (60 * ((b - r) / diff) + 120) % 360
+            b -> (60 * ((r - g) / diff) + 240) % 360
+            else -> -1f
+        }
+    val s =
+        if (cMax == 0f) {
+            0f
+        } else {
+            diff / cMax
+        }
 
     return HsvColor(h, s, cMax, this.alpha)
 }
@@ -112,16 +126,18 @@ internal data class RgbColor(
     val alpha: Float,
 )
 
-internal fun Color.toRgb(): RgbColor {
-    return RgbColor(
+internal fun Color.toRgb(): RgbColor =
+    RgbColor(
         red = (this.red * 255).roundToInt(),
         green = (this.green * 255).roundToInt(),
         blue = (this.blue * 255).roundToInt(),
         alpha = this.alpha,
     )
-}
 
-fun Color.Companion.parseOrNull(str: String, withAlpha: Boolean): Pair<Color, ColorRepresentation>? {
+fun Color.Companion.parseOrNull(
+    str: String,
+    withAlpha: Boolean,
+): Pair<Color, ColorRepresentation>? {
     val trimmed = str.trim()
 
     for (representation in ColorRepresentation.entries) {
@@ -133,9 +149,14 @@ fun Color.Companion.parseOrNull(str: String, withAlpha: Boolean): Pair<Color, Co
                 val r = match.groups["r"]!!.value.toInt(16) / 255f
                 val g = match.groups["g"]!!.value.toInt(16) / 255f
                 val b = match.groups["b"]!!.value.toInt(16) / 255f
-                val a = match.groups["a"]?.value?.toInt(16)?.div(255f) ?: 1f
+                val a =
+                    match.groups["a"]
+                        ?.value
+                        ?.toInt(16)
+                        ?.div(255f) ?: 1f
                 return Color(r, g, b, a) to representation
             }
+
             ColorRepresentation.RGB -> {
                 val r = match.groups["r"]!!.value.toInt() / 255f
                 val g = match.groups["g"]!!.value.toInt() / 255f
@@ -143,6 +164,7 @@ fun Color.Companion.parseOrNull(str: String, withAlpha: Boolean): Pair<Color, Co
                 val a = match.groups["a"]?.value?.toFloat() ?: 1f
                 return Color(r, g, b, a) to representation
             }
+
             ColorRepresentation.HSV -> {
                 val h = match.groups["h"]!!.value.toFloat()
                 val s = match.groups["s"]!!.value.toFloat() / 100f

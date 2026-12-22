@@ -44,14 +44,13 @@ data class LocalTime(
     val isAfternoon
         get() = hour >= 12
 
-    private fun hourForDisplay(is24hour: Boolean): Int {
-        return when {
+    private fun hourForDisplay(is24hour: Boolean): Int =
+        when {
             is24hour -> hour % 24
             hour % 12 == 0 -> 12
             isAfternoon -> hour - 12
             else -> hour
         }
-    }
 
     fun stringRepresentation(is24hour: Boolean): String {
         val hour = hourForDisplay(is24hour)
@@ -76,26 +75,24 @@ data class LocalTime(
     }
 
     companion object {
-        private val PATTERN = "^(?<hh>2[0-3]|[0-1][0-9]):(?<mm>[0-5][0-9]):(?<ss>[0-5][0-9])[.](?<sss>[0-9]{3})$".toRegex()
+        private val PATTERN =
+            "^(?<hh>2[0-3]|[0-1][0-9]):(?<mm>[0-5][0-9]):(?<ss>[0-5][0-9])[.](?<sss>[0-9]{3})$".toRegex()
 
-        fun parse(str: String): Result<LocalTime> = runCatchingCancellationAware {
-            val match = PATTERN.matchEntire(str)!!
-            LocalTime(
-                hour = match.groups["hh"]!!.value.toInt(),
-                minute = match.groups["mm"]!!.value.toInt(),
-                second = match.groups["ss"]!!.value.toInt(),
-                millisecond = match.groups["sss"]!!.value.toInt(),
-            )
-        }
+        fun parse(str: String): Result<LocalTime> =
+            runCatchingCancellationAware {
+                val match = PATTERN.matchEntire(str)!!
+                LocalTime(
+                    hour = match.groups["hh"]!!.value.toInt(),
+                    minute = match.groups["mm"]!!.value.toInt(),
+                    second = match.groups["ss"]!!.value.toInt(),
+                    millisecond = match.groups["sss"]!!.value.toInt(),
+                )
+            }
     }
 }
 
 internal object LocalTimePreferenceSerializer : PreferenceSerializer<LocalTime> {
-    override fun serialize(value: LocalTime): String {
-        return value.toString()
-    }
+    override fun serialize(value: LocalTime): String = value.toString()
 
-    override fun deserialize(value: String): LocalTime? {
-        return LocalTime.parse(value).getOrNull()
-    }
+    override fun deserialize(value: String): LocalTime? = LocalTime.parse(value).getOrNull()
 }

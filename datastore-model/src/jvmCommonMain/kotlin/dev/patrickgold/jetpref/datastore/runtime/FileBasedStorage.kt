@@ -27,21 +27,24 @@ import java.io.File
  *
  * @since 0.3.0
  */
-class FileBasedStorage(path: String) : DataStoreReader, DataStoreWriter {
+class FileBasedStorage(
+    path: String,
+) : DataStoreReader,
+    DataStoreWriter {
     private val datastoreFile = File(path)
-    private val tempFile = File("${path}.tmp")
+    private val tempFile = File("$path.tmp")
 
-    override suspend fun read(): String {
-        return withContext(Dispatchers.IO) {
+    override suspend fun read(): String =
+        withContext(Dispatchers.IO) {
             datastoreFile.readText()
         }
-    }
 
     override suspend fun write(content: String) {
         withContext(Dispatchers.IO) {
-            val parentDir = requireNotNull(tempFile.parentFile) {
-                "Temp file '$tempFile' has no associated parent dir (was null)"
-            }
+            val parentDir =
+                requireNotNull(tempFile.parentFile) {
+                    "Temp file '$tempFile' has no associated parent dir (was null)"
+                }
             if (!parentDir.exists()) {
                 check(parentDir.mkdirs()) {
                     "Failed to perform mkdirs for parent dir '$parentDir'"

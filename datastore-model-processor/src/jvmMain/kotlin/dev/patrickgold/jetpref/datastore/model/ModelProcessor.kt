@@ -26,7 +26,9 @@ import com.squareup.kotlinpoet.ksp.writeTo
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
-class ModelProcessor(private val env: SymbolProcessorEnvironment) : SymbolProcessor {
+class ModelProcessor(
+    private val env: SymbolProcessorEnvironment,
+) : SymbolProcessor {
     companion object {
         const val PREFERENCE_DATA_QUALIFIED_NAME = "dev.patrickgold.jetpref.datastore.model.PreferenceData"
         const val PREFERENCES_QUALIFIED_NAME = "dev.patrickgold.jetpref.datastore.annotations.Preferences"
@@ -36,12 +38,14 @@ class ModelProcessor(private val env: SymbolProcessorEnvironment) : SymbolProces
     }
 
     override fun process(resolver: Resolver): List<KSAnnotated> {
-        val (symbols, symbolsToProcessNextRound) = resolver
-            .getSymbolsWithAnnotation(PREFERENCES_QUALIFIED_NAME)
-            .partition { it.validate() }
-        val (modelSymbols, invalidModelSymbols) = symbols
-            .filterIsInstance<KSClassDeclaration>()
-            .partition { it.isAbstract() }
+        val (symbols, symbolsToProcessNextRound) =
+            resolver
+                .getSymbolsWithAnnotation(PREFERENCES_QUALIFIED_NAME)
+                .partition { it.validate() }
+        val (modelSymbols, invalidModelSymbols) =
+            symbols
+                .filterIsInstance<KSClassDeclaration>()
+                .partition { it.isAbstract() }
         if (invalidModelSymbols.isNotEmpty()) {
             invalidModelSymbols.forEach {
                 env.logger.error("Symbol '$it' is not abstract!", it)
@@ -62,7 +66,10 @@ class ModelProcessor(private val env: SymbolProcessorEnvironment) : SymbolProces
                 .filterIsInstance<KSClassDeclaration>()
                 .associateBy { it.simpleName.asString() }
 
-        fun recurse(container: KSClassDeclaration, instanceChain: List<KSPropertyDeclaration>) {
+        fun recurse(
+            container: KSClassDeclaration,
+            instanceChain: List<KSPropertyDeclaration>,
+        ) {
             container.declarations
                 .filterIsInstance<KSPropertyDeclaration>()
                 .filter { isPreferenceData(it.type.resolve().declaration) }
@@ -73,7 +80,11 @@ class ModelProcessor(private val env: SymbolProcessorEnvironment) : SymbolProces
             container.declarations
                 .filterIsInstance<KSPropertyDeclaration>()
                 .forEach { holderProp ->
-                    val declaredTypeName = holderProp.type.resolve().declaration.simpleName.asString()
+                    val declaredTypeName =
+                        holderProp.type
+                            .resolve()
+                            .declaration.simpleName
+                            .asString()
                     val matched = nested[declaredTypeName]
                     if (matched != null) {
                         recurse(matched, instanceChain + holderProp)
@@ -94,14 +105,21 @@ class ModelProcessor(private val env: SymbolProcessorEnvironment) : SymbolProces
             .filterIsInstance<KSPropertyDeclaration>()
             .forEach { holderProp ->
                 val nested = nestedClassMap(modelClassDecl)
-                val declaredTypeName = holderProp.type.resolve().declaration.simpleName.asString()
+                val declaredTypeName =
+                    holderProp.type
+                        .resolve()
+                        .declaration.simpleName
+                        .asString()
                 val matched = nested[declaredTypeName]
                 if (matched != null) recurse(matched, listOf(holderProp))
             }
         return results
     }
 
-    fun generateModelImplementation(env: SymbolProcessorEnvironment, modelClassDecl: KSClassDeclaration) {
+    fun generateModelImplementation(
+        env: SymbolProcessorEnvironment,
+        modelClassDecl: KSClassDeclaration,
+    ) {
         val properties = collectProperties(modelClassDecl)
         val packageName = modelClassDecl.packageName.asString()
         val abstractModelName = modelClassDecl.simpleName.asString()
@@ -111,108 +129,123 @@ class ModelProcessor(private val env: SymbolProcessorEnvironment) : SymbolProces
         val typedKeyClassName = ClassName.bestGuess(TYPED_KEY_QUALIFIED_NAME)
         val preferenceDataClassName = ClassName.bestGuess(PREFERENCE_DATA_QUALIFIED_NAME)
 
-        val initBlock = buildCodeBlock {
-            val entriesName = "entries"
-            val duplicatesName = "duplicates"
-            if (properties.isEmpty()) {
-                add("%N = emptyMap()", declaredPreferenceEntriesName)
-            } else {
-                add("val %N = listOf(\n", entriesName)
-                withIndent {
-                    properties.forEach { props ->
-                        val first = CodeBlock.builder()
-                        val second = CodeBlock.builder()
-                        props.forEachIndexed { index, declaration ->
-                            fun computeDeclaration(block: CodeBlock.Builder, modifier: String) {
-                                val name = declaration.simpleName.getShortName()
-                                if (index != props.lastIndex) {
-                                    block.add("$modifier.", name)
-                                } else {
-                                    block.add(modifier, name)
+        val initBlock =
+            buildCodeBlock {
+                val entriesName = "entries"
+                val duplicatesName = "duplicates"
+                if (properties.isEmpty()) {
+                    add("%N = emptyMap()", declaredPreferenceEntriesName)
+                } else {
+                    add("val %N = listOf(\n", entriesName)
+                    withIndent {
+                        properties.forEach { props ->
+                            val first = CodeBlock.builder()
+                            val second = CodeBlock.builder()
+                            props.forEachIndexed { index, declaration ->
+                                fun computeDeclaration(
+                                    block: CodeBlock.Builder,
+                                    modifier: String,
+                                ) {
+                                    val name = declaration.simpleName.getShortName()
+                                    if (index != props.lastIndex) {
+                                        block.add("$modifier.", name)
+                                    } else {
+                                        block.add(modifier, name)
+                                    }
                                 }
+                                computeDeclaration(first, "%N")
+                                computeDeclaration(second, "%L")
                             }
-                            computeDeclaration(first, "%N")
-                            computeDeclaration(second, "%L")
+                            add(first.build())
+                            add(" to ")
+                            add("%S", second.build())
+                            add(",\n")
                         }
-                        add(first.build())
-                        add(" to ")
-                        add("%S", second.build())
-                        add(",\n")
+                    }
+                    add(")\n")
+                    add("val %N = %N\n", duplicatesName, entriesName)
+                    withIndent {
+                        add(".%1N { (%2N, _) -> %2N.key }\n", "groupBy", "entry")
+                        add(".%1N { it.value.size > 1 }\n", "filter")
+                        add(
+                            ".%1N { (_, %2N) -> %2N.map { (_, %3N) -> %3N } }\n",
+                            "mapValues",
+                            duplicatesName,
+                            "varName",
+                        )
+                    }
+                    controlFlow("if ($duplicatesName.isNotEmpty()) {") {
+                        add(
+                            "throw %T(%S, %N)\n",
+                            duplicateClassName,
+                            modelClassDecl.qualifiedName!!.asString(),
+                            duplicatesName,
+                        )
+                    }
+                    add("%N = %N\n", declaredPreferenceEntriesName, entriesName)
+                    withIndent {
+                        add(".%1N { (%2N, _) -> %2N }\n", "map", "entry")
+                        add(".%1N { %2T(it.type, it.key) }\n", "associateBy", typedKeyClassName)
                     }
                 }
-                add(")\n")
-                add("val %N = %N\n", duplicatesName, entriesName)
-                withIndent {
-                    add(".%1N { (%2N, _) -> %2N.key }\n", "groupBy", "entry")
-                    add(".%1N { it.value.size > 1 }\n", "filter")
-                    add(".%1N { (_, %2N) -> %2N.map { (_, %3N) -> %3N } }\n", "mapValues", duplicatesName, "varName")
-                }
-                controlFlow("if ($duplicatesName.isNotEmpty()) {") {
-                    add(
-                        "throw %T(%S, %N)\n",
-                        duplicateClassName,
-                        modelClassDecl.qualifiedName!!.asString(),
-                        duplicatesName
-                    )
-                }
-                add("%N = %N\n", declaredPreferenceEntriesName, entriesName)
-                withIndent {
-                    add(".%1N { (%2N, _) -> %2N }\n", "map", "entry")
-                    add(".%1N { %2T(it.type, it.key) }\n", "associateBy", typedKeyClassName)
-                }
             }
-        }
 
-        val declaredPreferencesEntriesProperty = PropertySpec
-            .builder(
-                declaredPreferenceEntriesName,
-                MAP.parameterizedBy(
-                    typedKeyClassName,
-                    preferenceDataClassName
-                        .parameterizedBy(STAR)
-                )
-            ).apply {
-                addModifiers(KModifier.OVERRIDE)
-                addOriginatingKSFile(modelClassDecl.containingFile!!)
-            }.build()
+        val declaredPreferencesEntriesProperty =
+            PropertySpec
+                .builder(
+                    declaredPreferenceEntriesName,
+                    MAP.parameterizedBy(
+                        typedKeyClassName,
+                        preferenceDataClassName
+                            .parameterizedBy(STAR),
+                    ),
+                ).apply {
+                    addModifiers(KModifier.OVERRIDE)
+                    addOriginatingKSFile(modelClassDecl.containingFile!!)
+                }.build()
 
-        val modelImplClass = TypeSpec
-            .classBuilder(finalModelName)
-            .apply {
-                superclass(modelClassDecl.toClassName())
-                addProperty(
-                    declaredPreferencesEntriesProperty
-                )
-                addInitializerBlock(
-                    initBlock
-                )
-                addOriginatingKSFile(modelClassDecl.containingFile!!)
-            }.build()
+        val modelImplClass =
+            TypeSpec
+                .classBuilder(finalModelName)
+                .apply {
+                    superclass(modelClassDecl.toClassName())
+                    addProperty(
+                        declaredPreferencesEntriesProperty,
+                    )
+                    addInitializerBlock(
+                        initBlock,
+                    )
+                    addOriginatingKSFile(modelClassDecl.containingFile!!)
+                }.build()
 
-        val fileSpec = FileSpec.builder(
-            packageName = packageName,
-            fileName = finalModelName,
-        ).apply {
-            addType(
-                modelImplClass
-            )
-            indent("    ")
-            addFileComment(
-                "%L\n%L\n%L",
-                "This file is autogenerated by jetpref.",
-                "DO NOT EDIT BY HAND!",
-                "ALL EDITS ARE OVERWRITTEN WITH THE NEXT RECOMPILATION!"
-            )
-        }.build()
+        val fileSpec =
+            FileSpec
+                .builder(
+                    packageName = packageName,
+                    fileName = finalModelName,
+                ).apply {
+                    addType(
+                        modelImplClass,
+                    )
+                    indent("    ")
+                    addFileComment(
+                        "%L\n%L\n%L",
+                        "This file is autogenerated by jetpref.",
+                        "DO NOT EDIT BY HAND!",
+                        "ALL EDITS ARE OVERWRITTEN WITH THE NEXT RECOMPILATION!",
+                    )
+                }.build()
         fileSpec.writeTo(env.codeGenerator, aggregating = true)
     }
 
-    fun isPreferenceData(propertyTypeDecl: KSDeclaration): Boolean {
-        return propertyTypeDecl.qualifiedName?.asString() == PREFERENCE_DATA_QUALIFIED_NAME
-    }
+    fun isPreferenceData(propertyTypeDecl: KSDeclaration): Boolean =
+        propertyTypeDecl.qualifiedName?.asString() == PREFERENCE_DATA_QUALIFIED_NAME
 
     @OptIn(ExperimentalContracts::class)
-    fun isInnerClassOf(modelClassDecl: KSClassDeclaration, decl: KSDeclaration): Boolean {
+    fun isInnerClassOf(
+        modelClassDecl: KSClassDeclaration,
+        decl: KSDeclaration,
+    ): Boolean {
         contract {
             returns(true) implies (decl is KSClassDeclaration)
         }
@@ -227,20 +260,22 @@ class ModelProcessor(private val env: SymbolProcessorEnvironment) : SymbolProces
     }
 }
 
-private inline fun CodeBlock.Builder.withIndent(block: CodeBlock.Builder.() -> Unit) = apply {
-    indent()
-    block()
-    unindent()
-}
+private inline fun CodeBlock.Builder.withIndent(block: CodeBlock.Builder.() -> Unit) =
+    apply {
+        indent()
+        block()
+        unindent()
+    }
 
-private inline fun CodeBlock.Builder.controlFlow(controlFlow: String, block: CodeBlock.Builder.() -> Unit) = apply {
+private inline fun CodeBlock.Builder.controlFlow(
+    controlFlow: String,
+    block: CodeBlock.Builder.() -> Unit,
+) = apply {
     beginControlFlow(controlFlow)
     block()
     endControlFlow()
 }
 
 class ModelProcessorProvider : SymbolProcessorProvider {
-    override fun create(environment: SymbolProcessorEnvironment): SymbolProcessor {
-        return ModelProcessor(environment)
-    }
+    override fun create(environment: SymbolProcessorEnvironment): SymbolProcessor = ModelProcessor(environment)
 }

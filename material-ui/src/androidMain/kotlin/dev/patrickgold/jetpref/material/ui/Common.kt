@@ -36,12 +36,11 @@ import androidx.compose.ui.unit.LayoutDirection
 inline fun whenNotNullOrBlank(
     string: String?,
     crossinline composer: @Composable (text: String) -> Unit,
-): @Composable (() -> Unit)? {
-    return when {
+): @Composable (() -> Unit)? =
+    when {
         !string.isNullOrBlank() -> ({ composer(string) })
         else -> null
     }
-}
 
 /**
  * Composable function to only execute the given composable function if the given object is not null.
@@ -58,12 +57,11 @@ inline fun whenNotNullOrBlank(
 inline fun <T : Any> whenNotNull(
     obj: T?,
     crossinline composer: @Composable (obj: T) -> Unit,
-): @Composable (() -> Unit)? {
-    return when {
+): @Composable (() -> Unit)? =
+    when {
         obj != null -> ({ composer(obj) })
         else -> null
     }
-}
 
 /**
  * Copies the padding values and applies the given values if they are not null.

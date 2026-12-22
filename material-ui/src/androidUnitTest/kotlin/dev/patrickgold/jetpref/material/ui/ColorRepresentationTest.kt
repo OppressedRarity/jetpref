@@ -29,62 +29,63 @@ class ColorRepresentationTest {
         return Color(r, g, b)
     }
 
-    private val colorTable = listOf(
-        ColorRow(
-            color = rgb(0xffffff),
-            hex = "#ffffff",
-            rgb = "rgb(255, 255, 255)",
-            hsv = "hsv(0, 0, 100)",
-        ),
-        ColorRow(
-            color = rgb(0x000000),
-            hex = "#000000",
-            rgb = "rgb(0, 0, 0)",
-            hsv = "hsv(0, 0, 0)",
-        ),
-        ColorRow(
-            color = rgb(0x7f7f7f),
-            hex = "#7f7f7f",
-            rgb = "rgb(127, 127, 127)",
-            hsv = "hsv(0, 0, 50)",
-        ),
-        ColorRow(
-            color = rgb(0x123456),
-            hex = "#123456",
-            rgb = "rgb(18, 52, 86)",
-            hsv = "hsv(210, 79, 34)",
-        ),
-        ColorRow(
-            color = rgb(0xabcdef),
-            hex = "#abcdef",
-            rgb = "rgb(171, 205, 239)",
-            hsv = "hsv(210, 28, 94)",
-        ),
-        ColorRow(
-            color = rgb(0x57992c),
-            hex = "#57992c",
-            rgb = "rgb(87, 153, 44)",
-            hsv = "hsv(96, 71, 60)",
-        ),
-        ColorRow(
-            color = rgb(0xaabde2),
-            hex = "#aabde2",
-            rgb = "rgb(170, 189, 226)",
-            hsv = "hsv(220, 25, 89)",
-        ),
-        ColorRow(
-            color = rgb(0x210f18),
-            hex = "#210f18",
-            rgb = "rgb(33, 15, 24)",
-            hsv = "hsv(330, 55, 13)",
-        ),
-        ColorRow(
-            color = rgb(0xa02784),
-            hex = "#a02784",
-            rgb = "rgb(160, 39, 132)",
-            hsv = "hsv(314, 76, 63)",
-        ),
-    )
+    private val colorTable =
+        listOf(
+            ColorRow(
+                color = rgb(0xffffff),
+                hex = "#ffffff",
+                rgb = "rgb(255, 255, 255)",
+                hsv = "hsv(0, 0, 100)",
+            ),
+            ColorRow(
+                color = rgb(0x000000),
+                hex = "#000000",
+                rgb = "rgb(0, 0, 0)",
+                hsv = "hsv(0, 0, 0)",
+            ),
+            ColorRow(
+                color = rgb(0x7f7f7f),
+                hex = "#7f7f7f",
+                rgb = "rgb(127, 127, 127)",
+                hsv = "hsv(0, 0, 50)",
+            ),
+            ColorRow(
+                color = rgb(0x123456),
+                hex = "#123456",
+                rgb = "rgb(18, 52, 86)",
+                hsv = "hsv(210, 79, 34)",
+            ),
+            ColorRow(
+                color = rgb(0xabcdef),
+                hex = "#abcdef",
+                rgb = "rgb(171, 205, 239)",
+                hsv = "hsv(210, 28, 94)",
+            ),
+            ColorRow(
+                color = rgb(0x57992c),
+                hex = "#57992c",
+                rgb = "rgb(87, 153, 44)",
+                hsv = "hsv(96, 71, 60)",
+            ),
+            ColorRow(
+                color = rgb(0xaabde2),
+                hex = "#aabde2",
+                rgb = "rgb(170, 189, 226)",
+                hsv = "hsv(220, 25, 89)",
+            ),
+            ColorRow(
+                color = rgb(0x210f18),
+                hex = "#210f18",
+                rgb = "rgb(33, 15, 24)",
+                hsv = "hsv(330, 55, 13)",
+            ),
+            ColorRow(
+                color = rgb(0xa02784),
+                hex = "#a02784",
+                rgb = "rgb(160, 39, 132)",
+                hsv = "hsv(314, 76, 63)",
+            ),
+        )
 
     @Test
     fun `test HEX color formatting without alpha`() {
@@ -224,17 +225,18 @@ class ColorRepresentationTest {
 
     @Test
     fun `test color parsing for invalid strings`() {
-        val invalidStrings = listOf(
-            "",
-            "#test12",
-            "rgb(-2, 255, 255)",
-            "rgb(256, 255, 255)",
-            "rgb(300, 255, 255)",
-            "rgb(255, -2, 255)",
-            "rgb(0 0 0)",
-            "hsv(389, 100, 100)",
-            "hsv(0, 101, 100)",
-        )
+        val invalidStrings =
+            listOf(
+                "",
+                "#test12",
+                "rgb(-2, 255, 255)",
+                "rgb(256, 255, 255)",
+                "rgb(300, 255, 255)",
+                "rgb(255, -2, 255)",
+                "rgb(0 0 0)",
+                "hsv(389, 100, 100)",
+                "hsv(0, 101, 100)",
+            )
         invalidStrings.forEach { str ->
             val result = Color.parseOrNull(str, withAlpha = false)
             assertNull(result, "Expected parsing fail for $str")

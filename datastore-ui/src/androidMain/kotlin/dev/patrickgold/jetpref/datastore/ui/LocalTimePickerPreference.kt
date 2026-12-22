@@ -53,7 +53,6 @@ import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import kotlinx.coroutines.launch
 
-
 /**
  * Material preference which provides a dialog with a time picker for choosing a time.
  *
@@ -112,11 +111,12 @@ fun LocalTimePickerPreference(
     )
 
     if (isDialogOpen) {
-        val timePickerState = rememberTimePickerState(
-            initialHour = prefValue.hour,
-            initialMinute = prefValue.minute,
-            is24Hour = is24hour,
-        )
+        val timePickerState =
+            rememberTimePickerState(
+                initialHour = prefValue.hour,
+                initialMinute = prefValue.minute,
+                is24Hour = is24hour,
+            )
 
         LifecycleResumeEffect(Unit) {
             timePickerState.is24hour = is24HourFormat(context)
@@ -125,9 +125,10 @@ fun LocalTimePickerPreference(
 
         JetPrefAlertDialog(
             title = title,
-            modifier = Modifier
-                .width(IntrinsicSize.Min)
-                .height(IntrinsicSize.Min),
+            modifier =
+                Modifier
+                    .width(IntrinsicSize.Min)
+                    .height(IntrinsicSize.Min),
             confirmLabel = dialogStrings.confirmLabel,
             onConfirm = {
                 scope.launch {
@@ -168,29 +169,31 @@ private fun DisplayModeToggleButton(
     modifier: Modifier = Modifier,
 ) {
     when (displayMode) {
-        DisplayMode.Picker -> IconButton(
-            modifier = modifier,
-            onClick = { onDisplayModeChange(DisplayMode.Input) },
-        ) {
-            Icon(
-                imageVector = Icons.Default.Keyboard,
-                contentDescription = "Switch time input to keyboard input",
-            )
+        DisplayMode.Picker -> {
+            IconButton(
+                modifier = modifier,
+                onClick = { onDisplayModeChange(DisplayMode.Input) },
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Keyboard,
+                    contentDescription = "Switch time input to keyboard input",
+                )
+            }
         }
 
-        DisplayMode.Input -> IconButton(
-            modifier = modifier,
-            onClick = { onDisplayModeChange(DisplayMode.Picker) },
-        ) {
-            Icon(
-                imageVector = Icons.Default.Schedule,
-                contentDescription = "Switch time input to time picker",
-            )
+        DisplayMode.Input -> {
+            IconButton(
+                modifier = modifier,
+                onClick = { onDisplayModeChange(DisplayMode.Picker) },
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Schedule,
+                    contentDescription = "Switch time input to time picker",
+                )
+            }
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-fun TimePickerState.toLocalTime(): LocalTime {
-    return LocalTime(hour = hour, minute = minute)
-}
+fun TimePickerState.toLocalTime(): LocalTime = LocalTime(hour = hour, minute = minute)

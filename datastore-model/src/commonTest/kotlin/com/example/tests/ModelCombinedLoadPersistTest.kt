@@ -28,77 +28,106 @@ import kotlin.test.assertEquals
 
 @Preferences
 abstract class ModelForCombinedLoadPersistTest : PreferenceModel() {
-    val integer = int(
-        key = "integer",
-        default = 0,
-    )
-    val long = long(
-        key = "long",
-        default = 0,
-    )
-    val string = string(
-        key = "string",
-        default = "",
-    )
-    val localTime = localTime(
-        key = "local_time",
-        default = LocalTime(0, 0),
-    )
+    val integer =
+        int(
+            key = "integer",
+            default = 0,
+        )
+    val long =
+        long(
+            key = "long",
+            default = 0,
+        )
+    val string =
+        string(
+            key = "string",
+            default = "",
+        )
+    val localTime =
+        localTime(
+            key = "local_time",
+            default = LocalTime(0, 0),
+        )
 }
 
 class ModelCombinedLoadPersistTest {
     @Test
-    fun `failing loader still allows to persist correctly`() = runTest {
-        val datastore = jetprefDataStoreOf(ModelForCombinedLoadPersistTest::class)
-        val prefs by datastore
+    fun `failing loader still allows to persist correctly`() =
+        runTest {
+            val datastore = jetprefDataStoreOf(ModelForCombinedLoadPersistTest::class)
+            val prefs by datastore
 
-        var actualContentWritten: String? = null
-        datastore.init(
-            loadStrategy = LoadStrategy.UseReader {
-                throw Exception()
-            },
-            persistStrategy = PersistStrategy.UseWriter { content ->
-                actualContentWritten = content.trim()
-            },
-        ).assertIsFailure()
+            var actualContentWritten: String? = null
+            datastore
+                .init(
+                    loadStrategy =
+                        LoadStrategy.UseReader {
+                            throw Exception()
+                        },
+                    persistStrategy =
+                        PersistStrategy.UseWriter { content ->
+                            actualContentWritten = content.trim()
+                        },
+                ).assertIsFailure()
 
-        prefs.integer.set(34).assertIsSuccess()
-        assertEquals("""
-            i;integer;34
-        """.trimIndent(), actualContentWritten)
+            prefs.integer.set(34).assertIsSuccess()
+            assertEquals(
+                """
+                i;integer;34
+                """.trimIndent(),
+                actualContentWritten,
+            )
 
-        prefs.integer.set(20).assertIsSuccess()
-        assertEquals("""
-            i;integer;20
-        """.trimIndent(), actualContentWritten)
+            prefs.integer.set(20).assertIsSuccess()
+            assertEquals(
+                """
+                i;integer;20
+                """.trimIndent(),
+                actualContentWritten,
+            )
 
-        prefs.string.set("some string").assertIsSuccess()
-        assertEquals("""
-            i;integer;20
-            s;string;"some string"
-        """.trimIndent(), actualContentWritten)
+            prefs.string.set("some string").assertIsSuccess()
+            assertEquals(
+                """
+                i;integer;20
+                s;string;"some string"
+                """.trimIndent(),
+                actualContentWritten,
+            )
 
-        prefs.integer.reset().assertIsSuccess()
-        assertEquals("""
-            s;string;"some string"
-        """.trimIndent(), actualContentWritten)
+            prefs.integer.reset().assertIsSuccess()
+            assertEquals(
+                """
+                s;string;"some string"
+                """.trimIndent(),
+                actualContentWritten,
+            )
 
-        prefs.localTime.reset().assertIsSuccess()
-        assertEquals("""
-            s;string;"some string"
-        """.trimIndent(), actualContentWritten)
+            prefs.localTime.reset().assertIsSuccess()
+            assertEquals(
+                """
+                s;string;"some string"
+                """.trimIndent(),
+                actualContentWritten,
+            )
 
-        prefs.localTime.set(LocalTime(14, 52, 18)).assertIsSuccess()
-        assertEquals("""
-            s;string;"some string"
-            s;local_time;"14:52:18.000"
-        """.trimIndent(), actualContentWritten)
+            prefs.localTime.set(LocalTime(14, 52, 18)).assertIsSuccess()
+            assertEquals(
+                """
+                s;string;"some string"
+                s;local_time;"14:52:18.000"
+                """.trimIndent(),
+                actualContentWritten,
+            )
 
-        prefs.long.set(78).assertIsSuccess()
-        assertEquals("""
-            l;long;78
-            s;string;"some string"
-            s;local_time;"14:52:18.000"
-        """.trimIndent(), actualContentWritten)
-    }
+            prefs.long.set(78).assertIsSuccess()
+            assertEquals(
+                """
+                l;long;78
+                s;string;"some string"
+                s;local_time;"14:52:18.000"
+                """.trimIndent(),
+                actualContentWritten,
+            )
+        }
 }

@@ -85,17 +85,19 @@ fun SwitchPreference(
         icon = icon,
         iconSpaceReserved = iconSpaceReserved,
         title = title,
-        summary = when {
-            prefValue && summaryOn != null -> summaryOn
-            !prefValue && summaryOff != null -> summaryOff
-            summary != null -> summary
-            else -> null
-        },
+        summary =
+            when {
+                prefValue && summaryOn != null -> summaryOn
+                !prefValue && summaryOff != null -> summaryOff
+                summary != null -> summary
+                else -> null
+            },
         trailing = {
             Switch(
-                modifier = Modifier.size(
-                    LocalViewConfiguration.current.minimumTouchTargetSize
-                ),
+                modifier =
+                    Modifier.size(
+                        LocalViewConfiguration.current.minimumTouchTargetSize,
+                    ),
                 checked = prefValue,
                 onCheckedChange = null,
                 enabled = LocalIsPrefEnabled.current,
@@ -105,7 +107,7 @@ fun SwitchPreference(
                         contentDescription = null,
                         modifier = Modifier.size(SwitchDefaults.IconSize),
                     )
-                }
+                },
             )
         },
         enabledIf = enabledIf,

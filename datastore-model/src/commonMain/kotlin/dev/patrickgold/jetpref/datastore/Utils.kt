@@ -21,15 +21,14 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consume
 
 @Throws(CancellationException::class)
-internal inline fun <T, R> T.runCatchingCancellationAware(block: T.() -> R): Result<R> {
-    return try {
+internal inline fun <T, R> T.runCatchingCancellationAware(block: T.() -> R): Result<R> =
+    try {
         Result.success(block())
     } catch (e: CancellationException) {
         throw e
     } catch (e: Throwable) {
         Result.failure(e)
     }
-}
 
 internal suspend fun <E> Channel<E>.consumeFirst(): E {
     return consume { return@consume receive() }

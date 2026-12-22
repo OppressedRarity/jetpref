@@ -45,33 +45,34 @@ private class PreferenceDataImpl<V : Any>(
 
     override fun asFlow() = cachedReadOnlyValueFlow
 
-    override suspend fun set(value: V) = cachedValueWriteGuard.withLock {
-        cachedValue.set(value)
-        cachedValueFlow.value = value
-        valuePersistHandler?.onValueChanged(value) ?: Result.success(Unit)
-    }
+    override suspend fun set(value: V) =
+        cachedValueWriteGuard.withLock {
+            cachedValue.set(value)
+            cachedValueFlow.value = value
+            valuePersistHandler?.onValueChanged(value) ?: Result.success(Unit)
+        }
 
-    override suspend fun reset() = cachedValueWriteGuard.withLock {
-        cachedValue.set(null)
-        cachedValueFlow.value = default
-        valuePersistHandler?.onValueChanged(null) ?: Result.success(Unit)
-    }
+    override suspend fun reset() =
+        cachedValueWriteGuard.withLock {
+            cachedValue.set(null)
+            cachedValueFlow.value = default
+            valuePersistHandler?.onValueChanged(null) ?: Result.success(Unit)
+        }
 
     override suspend fun init(
         value: V?,
         handler: PreferenceData.ValuePersistHandler<V>,
-    ): Unit = cachedValueWriteGuard.withLock {
-        cachedValue.set(value)
-        cachedValueFlow.value = value ?: default
-        valuePersistHandler = handler
-    }
+    ): Unit =
+        cachedValueWriteGuard.withLock {
+            cachedValue.set(value)
+            cachedValueFlow.value = value ?: default
+            valuePersistHandler = handler
+        }
 }
 
 internal actual fun <V : Any> preferenceDataOf(
     key: String,
     default: V,
     type: PreferenceType,
-    serializer: PreferenceSerializer<V>
-): PreferenceData<V> {
-    return PreferenceDataImpl(key, default, type, serializer)
-}
+    serializer: PreferenceSerializer<V>,
+): PreferenceData<V> = PreferenceDataImpl(key, default, type, serializer)

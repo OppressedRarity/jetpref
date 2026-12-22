@@ -41,27 +41,17 @@ object PreferenceDataEvaluatorScope {
     }
 
     @Composable
-    infix fun <V : Any> PreferenceData<V>.isNotEqualTo(other: PreferenceData<V>): Boolean {
-        return !(this isEqualTo other)
-    }
+    infix fun <V : Any> PreferenceData<V>.isNotEqualTo(other: PreferenceData<V>): Boolean = !(this isEqualTo other)
 
     @Composable
-    infix fun <V : Any> PreferenceData<V>.isNotEqualTo(other: V): Boolean {
-        return !(this isEqualTo other)
-    }
+    infix fun <V : Any> PreferenceData<V>.isNotEqualTo(other: V): Boolean = !(this isEqualTo other)
 
     @Composable
-    infix fun <V : Any> V.isNotEqualTo(other: PreferenceData<V>): Boolean {
-        return !(this isEqualTo other)
-    }
+    infix fun <V : Any> V.isNotEqualTo(other: PreferenceData<V>): Boolean = !(this isEqualTo other)
 
     @Composable
-    fun PreferenceData<Boolean>.isTrue(): Boolean {
-        return this isEqualTo true
-    }
+    fun PreferenceData<Boolean>.isTrue(): Boolean = this isEqualTo true
 
     @Composable
-    fun PreferenceData<Boolean>.isFalse(): Boolean {
-        return this isEqualTo false
-    }
+    fun PreferenceData<Boolean>.isFalse(): Boolean = this isEqualTo false
 }

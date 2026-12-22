@@ -50,7 +50,6 @@ import dev.patrickgold.jetpref.material.ui.checkeredBackground
 import dev.patrickgold.jetpref.material.ui.rememberJetPrefColorPickerState
 import kotlinx.coroutines.launch
 
-
 /**
  * Material Color picker preference with a preset and a custom layout
  *
@@ -105,13 +104,14 @@ fun ColorPickerPreference(
         iconSpaceReserved = iconSpaceReserved,
         trailing = {
             Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .checkeredBackground(gridSize = 2.dp)
-                    .background(Color(safeValue))
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .checkeredBackground(gridSize = 2.dp)
+                        .background(Color(safeValue))
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
             )
         },
         title = title,
@@ -121,31 +121,32 @@ fun ColorPickerPreference(
         onClick = {
             dialogValue = safeValue
             showPicker = true
-        }
+        },
     )
 
     if (showPicker) {
         val defaultColor = Color(pref.default.safeValue())
         val color = Color(dialogValue)
-        val presetColors = remember {
-            defaultColors.apply {
-                if (defaultValueLabel == null) {
-                    plus(defaultColor)
+        val presetColors =
+            remember {
+                defaultColors.apply {
+                    if (defaultValueLabel == null) {
+                        plus(defaultColor)
+                    }
                 }
             }
-        }
         var selectedPreset by remember {
             mutableIntStateOf(
                 presetColors.indexOf(
-                    color.copy(alpha = 1f)
-                )
+                    color.copy(alpha = 1f),
+                ),
             )
         }
         var advanced by remember {
             mutableStateOf(
-                !presetColors.contains(color.copy(alpha = 1f))
-                    && color.copy(1f)
-                    != defaultColor && enableAdvancedLayout
+                !presetColors.contains(color.copy(alpha = 1f)) &&
+                    color.copy(1f)
+                    != defaultColor && enableAdvancedLayout,
             )
         }
         val neutralLabel by remember(advanced, enableAdvancedLayout) {
@@ -154,7 +155,7 @@ fun ColorPickerPreference(
                     null
                 } else {
                     if (advanced) "Presets" else "Custom"
-                }
+                },
             )
         }
         val colorPickerState = rememberJetPrefColorPickerState(color)
@@ -176,7 +177,7 @@ fun ColorPickerPreference(
                         )
                     } else {
                         Column(
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             LazyVerticalGrid(
                                 columns = GridCells.Adaptive(48.dp),
@@ -191,23 +192,24 @@ fun ColorPickerPreference(
                                                 selectedPreset = index
                                                 dialogValue = it.toArgb()
                                                 colorPickerState.setColor(it)
-                                            }
+                                            },
                                         )
                                     }
-                                }
+                                },
                             )
 
                             defaultValueLabel?.let {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(50))
-                                        .clickable {
-                                            selectedPreset = -1
-                                            dialogValue = defaultColor.toArgb()
-                                            colorPickerState.setColor(defaultColor)
-                                        }
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable {
+                                                selectedPreset = -1
+                                                dialogValue = defaultColor.toArgb()
+                                                colorPickerState.setColor(defaultColor)
+                                            },
                                 ) {
                                     ColorBox(
                                         color = defaultColor,
@@ -217,15 +219,14 @@ fun ColorPickerPreference(
                                             selectedPreset = -1
                                             dialogValue = defaultColor.toArgb()
                                             colorPickerState.setColor(defaultColor)
-                                        }
+                                        },
                                     )
 
                                     Text(
                                         modifier = Modifier.padding(horizontal = 4.dp),
                                         style = MaterialTheme.typography.bodyLarge,
-                                        text = defaultValueLabel
+                                        text = defaultValueLabel,
                                     )
-
                                 }
                             }
 
@@ -235,7 +236,7 @@ fun ColorPickerPreference(
                                         dialogValue = it.toArgb()
                                     },
                                     state = colorPickerState,
-                                    strokeColor = Color.White
+                                    strokeColor = Color.White,
                                 )
                             }
                         }
@@ -277,40 +278,40 @@ fun ColorBox(
     onSelect: (Color) -> Unit,
 ) {
     Box(
-        modifier = Modifier
-            .requiredSize(50.dp)
-            .padding(4.dp)
-            .clip(CircleShape)
-            //.background(MaterialTheme.colorScheme.surface)
-            .checkeredBackground()
-            .background(color)
-            .border(
-                1.dp,
-                MaterialTheme.colorScheme.outline,
-                shape = CircleShape
-            )
-            .padding(1.dp)
-            .border(
-                1.dp,
-                color.copy(alpha = 1f),
-                shape = CircleShape
-            )
-            .clickable {
-                onSelect(color)
-            },
-        contentAlignment = Alignment.Center
+        modifier =
+            Modifier
+                .requiredSize(50.dp)
+                .padding(4.dp)
+                .clip(CircleShape)
+                // .background(MaterialTheme.colorScheme.surface)
+                .checkeredBackground()
+                .background(color)
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.outline,
+                    shape = CircleShape,
+                ).padding(1.dp)
+                .border(
+                    1.dp,
+                    color.copy(alpha = 1f),
+                    shape = CircleShape,
+                ).clickable {
+                    onSelect(color)
+                },
+        contentAlignment = Alignment.Center,
     ) {
-        if (selected)
-
+        if (selected) {
             Icon(
                 imageVector = icon ?: return,
                 contentDescription = null,
-                tint = if (ColorUtils.calculateLuminance(color.toArgb()) < 0.5)
-                    Color.White
-                else
-                    Color.Black
+                tint =
+                    if (ColorUtils.calculateLuminance(color.toArgb()) < 0.5) {
+                        Color.White
+                    } else {
+                        Color.Black
+                    },
             )
-
+        }
     }
 }
 
@@ -321,16 +322,14 @@ fun ColorBox(
  * @since 0.2.0
  */
 @Composable
-fun Color.safeValue(): Int {
-    return if (isUnspecified && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+fun Color.safeValue(): Int =
+    if (isUnspecified && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         with(LocalContext.current) {
             resources.getColor(android.R.color.system_accent1_500, theme)
         }
     } else {
         toArgb()
     }
-}
-
 
 /**
  * Check if a color is the system accent color
@@ -339,12 +338,11 @@ fun Color.safeValue(): Int {
  * @return a boolean indicating if it is the material you color
  * @since 0.2.0
  */
-fun Color.isMaterialYou(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+fun Color.isMaterialYou(context: Context): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         with(context) {
             this@isMaterialYou == Color(resources.getColor(android.R.color.system_accent1_500, theme))
         }
     } else {
         false
     }
-}

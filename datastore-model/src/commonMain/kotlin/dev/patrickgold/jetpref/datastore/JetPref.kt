@@ -31,6 +31,4 @@ import kotlin.reflect.KClass
  * @since 0.3.0
  */
 @Throws(PreferenceModelNotFoundException::class)
-expect fun <T : PreferenceModel> jetprefDataStoreOf(
-    modelClass: KClass<T>,
-): DataStore<T>
+expect fun <T : PreferenceModel> jetprefDataStoreOf(modelClass: KClass<T>): DataStore<T>

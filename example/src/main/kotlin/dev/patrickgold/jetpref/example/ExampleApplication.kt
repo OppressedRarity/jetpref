@@ -11,11 +11,11 @@ class ExampleApplication : Application() {
 
         // Initialize your datastore here (required)
         runBlocking {
-            AppPrefsStore.initAndroid(
-                context = this@ExampleApplication,
-                datastoreName = "example-app-preferences",
-            )
-                .onSuccess { println("loaded model successfully") }
+            AppPrefsStore
+                .initAndroid(
+                    context = this@ExampleApplication,
+                    datastoreName = "example-app-preferences",
+                ).onSuccess { println("loaded model successfully") }
                 .onFailure { println("error occurred: $it") }
         }
     }

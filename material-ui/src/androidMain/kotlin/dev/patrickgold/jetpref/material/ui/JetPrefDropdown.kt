@@ -67,9 +67,7 @@ fun <T : Any> JetPrefDropdown(
     optionsLabelProvider: ((T) -> String)? = null,
     appearance: JetPrefTextFieldAppearance = JetPrefDropdownMenuDefaults.filled(),
 ) {
-    fun asString(v: T): String {
-        return optionsLabelProvider?.invoke(v) ?: v.toString()
-    }
+    fun asString(v: T): String = optionsLabelProvider?.invoke(v) ?: v.toString()
 
     ExposedDropdownMenuBox(
         modifier = modifier,
@@ -81,9 +79,10 @@ fun <T : Any> JetPrefDropdown(
         },
     ) {
         JetPrefTextField(
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth(),
+            modifier =
+                Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth(),
             value = asString(options[selectedOptionIndex]),
             onValueChange = {},
             enabled = enabled,
@@ -152,8 +151,5 @@ object JetPrefDropdownMenuDefaults {
  * @since 0.2.0
  */
 @Composable
-fun rememberJetPrefDropdownExpandedState(
-    initialValue: Boolean = false,
-): MutableState<Boolean> {
-    return remember { mutableStateOf(initialValue) }
-}
+fun rememberJetPrefDropdownExpandedState(initialValue: Boolean = false): MutableState<Boolean> =
+    remember { mutableStateOf(initialValue) }

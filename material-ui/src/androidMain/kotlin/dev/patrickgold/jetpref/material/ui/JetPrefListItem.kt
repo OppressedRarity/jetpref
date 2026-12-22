@@ -62,13 +62,14 @@ fun JetPrefListItem(
     ListItem(
         modifier = modifier.alpha(if (enabled) 1.0f else 0.38f),
         leadingContent = icon,
-        overlineContent = whenNotNullOrBlank(overlineText) { str ->
-            Text(
-                text = str,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
+        overlineContent =
+            whenNotNullOrBlank(overlineText) { str ->
+                Text(
+                    text = str,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
         headlineContent = {
             Text(
                 text = text,
@@ -76,13 +77,19 @@ fun JetPrefListItem(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        supportingContent = whenNotNullOrBlank(secondaryText) { str ->
-            Text(
-                text = str,
-                maxLines = if (singleLineSecondaryText) { 1 } else { 2 },
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
+        supportingContent =
+            whenNotNullOrBlank(secondaryText) { str ->
+                Text(
+                    text = str,
+                    maxLines =
+                        if (singleLineSecondaryText) {
+                            1
+                        } else {
+                            2
+                        },
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
         trailingContent = trailing,
         colors = colors,
         tonalElevation = tonalElevation,

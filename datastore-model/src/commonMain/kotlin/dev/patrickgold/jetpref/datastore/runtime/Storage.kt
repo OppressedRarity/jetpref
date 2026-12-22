@@ -114,6 +114,7 @@ enum class ImportStrategy {
      * @since 0.3.0
      */
     Merge,
+
     /**
      * Erase current in-memory values and set incoming values.
      *

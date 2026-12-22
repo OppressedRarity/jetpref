@@ -45,16 +45,18 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.test)
             }
         }
-        val jvmCommonMain = create("jvmCommonMain") {
-            dependsOn(commonMain.get())
-        }
-        val jvmCommonTest = create("jvmCommonTest") {
-            dependsOn(commonTest.get())
-            dependencies {
-                implementation(libs.junit.jupiter.api)
-                implementation(libs.junit.jupiter.params)
+        val jvmCommonMain =
+            create("jvmCommonMain") {
+                dependsOn(commonMain.get())
             }
-        }
+        val jvmCommonTest =
+            create("jvmCommonTest") {
+                dependsOn(commonTest.get())
+                dependencies {
+                    implementation(libs.junit.jupiter.api)
+                    implementation(libs.junit.jupiter.params)
+                }
+            }
         jvmMain {
             dependsOn(jvmCommonMain)
         }

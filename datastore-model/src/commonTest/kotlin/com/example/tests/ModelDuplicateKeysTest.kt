@@ -24,26 +24,30 @@ import kotlin.test.Test
 
 @Preferences
 abstract class ModelForDuplicateKeysSameTypeTest : PreferenceModel() {
-    val pref1 = int(
-        key = "numeric_pref",
-        default = 0,
-    )
-    val pref2 = int(
-        key = "numeric_pref",
-        default = 0,
-    )
+    val pref1 =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
+    val pref2 =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
 }
 
 @Preferences
 abstract class ModelForDuplicateKeysDifferentTypeTest : PreferenceModel() {
-    val pref1 = int(
-        key = "numeric_pref",
-        default = 0,
-    )
-    val pref2 = string(
-        key = "numeric_pref",
-        default = "0",
-    )
+    val pref1 =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
+    val pref2 =
+        string(
+            key = "numeric_pref",
+            default = "0",
+        )
 }
 
 class ModelDuplicateKeysTest {

@@ -36,31 +36,33 @@ abstract class ModelForValueFlowTest : PreferenceModel() {
         val DEFAULT_LOCAL_TIME = LocalTime(14, 8, 34, 7)
     }
 
-    val integer = int(
-        key = "integer",
-        default = DEFAULT_INTEGER,
-    )
-    val string = string(
-        key = "string",
-        default = DEFAULT_STRING,
-    )
-    val localTime = localTime(
-        key = "local_time",
-        default = DEFAULT_LOCAL_TIME,
-    )
+    val integer =
+        int(
+            key = "integer",
+            default = DEFAULT_INTEGER,
+        )
+    val string =
+        string(
+            key = "string",
+            default = DEFAULT_STRING,
+        )
+    val localTime =
+        localTime(
+            key = "local_time",
+            default = DEFAULT_LOCAL_TIME,
+        )
 }
 
 class ModelValueFlowTest {
-    suspend fun baseLoadDatastore(
-        persistStrategy: PersistStrategy,
-    ): DataStore<ModelForValueFlowTest> {
+    suspend fun baseLoadDatastore(persistStrategy: PersistStrategy): DataStore<ModelForValueFlowTest> {
         val datastore = jetprefDataStoreOf(ModelForValueFlowTest::class)
         val prefs by datastore
 
-        datastore.init(
-            loadStrategy = LoadStrategy.Disabled,
-            persistStrategy = persistStrategy,
-        ).assertIsSuccess()
+        datastore
+            .init(
+                loadStrategy = LoadStrategy.Disabled,
+                persistStrategy = persistStrategy,
+            ).assertIsSuccess()
 
         assertEquals(null, prefs.integer.getOrNull())
         assertEquals(null, prefs.string.getOrNull())
@@ -69,16 +71,17 @@ class ModelValueFlowTest {
     }
 
     @Test
-    fun `value state flow holds current or default value`() = runTest {
-        val datastore = baseLoadDatastore(PersistStrategy.Disabled)
-        val prefs by datastore
+    fun `value state flow holds current or default value`() =
+        runTest {
+            val datastore = baseLoadDatastore(PersistStrategy.Disabled)
+            val prefs by datastore
 
-        assertEquals(ModelForValueFlowTest.DEFAULT_INTEGER, prefs.integer.asFlow().value)
-        prefs.integer.set(14)
-        assertEquals(14, prefs.integer.asFlow().value)
-        prefs.integer.set(-567)
-        assertEquals(-567, prefs.integer.asFlow().value)
-        prefs.integer.reset()
-        assertEquals(ModelForValueFlowTest.DEFAULT_INTEGER, prefs.integer.asFlow().value)
-    }
+            assertEquals(ModelForValueFlowTest.DEFAULT_INTEGER, prefs.integer.asFlow().value)
+            prefs.integer.set(14)
+            assertEquals(14, prefs.integer.asFlow().value)
+            prefs.integer.set(-567)
+            assertEquals(-567, prefs.integer.asFlow().value)
+            prefs.integer.reset()
+            assertEquals(ModelForValueFlowTest.DEFAULT_INTEGER, prefs.integer.asFlow().value)
+        }
 }

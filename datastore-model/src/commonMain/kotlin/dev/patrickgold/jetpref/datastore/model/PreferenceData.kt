@@ -115,7 +115,10 @@ interface PreferenceData<V : Any> {
      */
     suspend fun reset(): Result<Unit>
 
-    suspend fun init(value: V?, handler: ValuePersistHandler<V>)
+    suspend fun init(
+        value: V?,
+        handler: ValuePersistHandler<V>,
+    )
 
     fun interface ValuePersistHandler<V> {
         suspend fun onValueChanged(newValue: V?): Result<Unit>

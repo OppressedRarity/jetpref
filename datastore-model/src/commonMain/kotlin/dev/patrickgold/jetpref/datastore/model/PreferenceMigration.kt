@@ -71,6 +71,6 @@ class PreferenceMigrationEntry internal constructor(
     internal enum class Action {
         KEEP_AS_IS,
         RESET,
-        TRANSFORM;
+        TRANSFORM,
     }
 }

@@ -46,21 +46,23 @@ private const val DELIMITER = ";"
  */
 class DataStore<T : PreferenceModel> internal constructor(
     private val model: T,
-): ReadOnlyProperty<Any?, T> {
+) : ReadOnlyProperty<Any?, T> {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val eventQueue = Channel<Event>(Channel.UNLIMITED)
-    private var currentStoreRef = Store(
-        loadStrategy = LoadStrategy.Disabled,
-        persistStrategy = PersistStrategy.Disabled,
-        rawEncodedValues = generateEmptyRawEncodedValues(),
-    )
+    private var currentStoreRef =
+        Store(
+            loadStrategy = LoadStrategy.Disabled,
+            persistStrategy = PersistStrategy.Disabled,
+            rawEncodedValues = generateEmptyRawEncodedValues(),
+        )
 
     init {
         scope.launch {
             eventQueue.consumeEach { event ->
-                val result = runCatchingCancellationAware {
-                    handleEvent(event)
-                }
+                val result =
+                    runCatchingCancellationAware {
+                        handleEvent(event)
+                    }
                 event.done.send(result)
             }
         }
@@ -70,44 +72,51 @@ class DataStore<T : PreferenceModel> internal constructor(
         val currentStore = currentStoreRef
         when (event) {
             is Event.Init -> {
-                val reader = when (event.loadStrategy) {
-                    is LoadStrategy.Disabled -> null
-                    is LoadStrategy.UseReader -> event.loadStrategy.reader
-                }
+                val reader =
+                    when (event.loadStrategy) {
+                        is LoadStrategy.Disabled -> null
+                        is LoadStrategy.UseReader -> event.loadStrategy.reader
+                    }
                 loadAndUpdate(reader) { rawEncodedValues ->
-                    currentStoreRef = Store(
-                        loadStrategy = event.loadStrategy,
-                        persistStrategy = event.persistStrategy,
-                        rawEncodedValues = rawEncodedValues,
-                    )
+                    currentStoreRef =
+                        Store(
+                            loadStrategy = event.loadStrategy,
+                            persistStrategy = event.persistStrategy,
+                            rawEncodedValues = rawEncodedValues,
+                        )
                 }
-
             }
+
             is Event.SetValueAndTryPersist -> {
                 require(currentStore.rawEncodedValues.contains(event.typedKey))
                 currentStore.rawEncodedValues.put(event.typedKey, event.rawEncodedValue)
                 when (currentStore.persistStrategy) {
                     is PersistStrategy.Disabled -> {}
+
                     is PersistStrategy.UseWriter -> {
                         persist(currentStore.persistStrategy.writer, currentStore.rawEncodedValues)
                     }
                 }
             }
+
             is Event.Import -> {
-                val baseRawEncodedValues = when (event.importStrategy) {
-                    ImportStrategy.Merge -> currentStore.rawEncodedValues
-                    ImportStrategy.Erase -> null
-                }
+                val baseRawEncodedValues =
+                    when (event.importStrategy) {
+                        ImportStrategy.Merge -> currentStore.rawEncodedValues
+                        ImportStrategy.Erase -> null
+                    }
                 loadAndUpdate(event.importReader, baseRawEncodedValues) { rawEncodedValues ->
                     currentStoreRef = currentStore.copy(rawEncodedValues = rawEncodedValues)
                     when (currentStore.persistStrategy) {
                         is PersistStrategy.Disabled -> {}
+
                         is PersistStrategy.UseWriter -> {
                             persist(currentStore.persistStrategy.writer, rawEncodedValues)
                         }
                     }
                 }
             }
+
             is Event.Export -> {
                 persist(event.exportWriter, currentStore.rawEncodedValues)
             }
@@ -147,10 +156,11 @@ class DataStore<T : PreferenceModel> internal constructor(
         loadStrategy: LoadStrategy,
         persistStrategy: PersistStrategy,
     ): Result<Unit> {
-        val event = Event.Init(
-            loadStrategy = loadStrategy,
-            persistStrategy = persistStrategy,
-        )
+        val event =
+            Event.Init(
+                loadStrategy = loadStrategy,
+                persistStrategy = persistStrategy,
+            )
         eventQueue.send(event)
         return event.done.consumeFirst()
     }
@@ -170,10 +180,11 @@ class DataStore<T : PreferenceModel> internal constructor(
         strategy: ImportStrategy,
         reader: DataStoreReader,
     ): Result<Unit> {
-        val event = Event.Import(
-            importStrategy = strategy,
-            importReader = reader,
-        )
+        val event =
+            Event.Import(
+                importStrategy = strategy,
+                importReader = reader,
+            )
         eventQueue.send(event)
         return event.done.consumeFirst()
     }
@@ -188,12 +199,11 @@ class DataStore<T : PreferenceModel> internal constructor(
      *
      * @since 0.3.0
      */
-    suspend fun export(
-        writer: DataStoreWriter,
-    ): Result<Unit> {
-        val event = Event.Export(
-            exportWriter = writer,
-        )
+    suspend fun export(writer: DataStoreWriter): Result<Unit> {
+        val event =
+            Event.Export(
+                exportWriter = writer,
+            )
         eventQueue.send(event)
         return event.done.consumeFirst()
     }
@@ -203,9 +213,10 @@ class DataStore<T : PreferenceModel> internal constructor(
      *
      * @since 0.3.0
      */
-    override fun getValue(thisRef: Any?, property: KProperty<*>): T {
-        return model
-    }
+    override fun getValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+    ): T = model
 
     private suspend fun loadAndUpdate(
         reader: DataStoreReader?,
@@ -226,29 +237,33 @@ class DataStore<T : PreferenceModel> internal constructor(
                 var rawEncodedValue = if (del2 + 1 == line.length) "" else line.substring(del2 + 1)
 
                 // Handle preference data migration
-                val migrationResult = model.migrate(
-                    PreferenceMigrationEntry(
-                        action = PreferenceMigrationEntry.Action.KEEP_AS_IS,
-                        type = type,
-                        key = key,
-                        rawValue = if (type.isString()) StringEncoder.decode(rawEncodedValue) else rawEncodedValue,
+                val migrationResult =
+                    model.migrate(
+                        PreferenceMigrationEntry(
+                            action = PreferenceMigrationEntry.Action.KEEP_AS_IS,
+                            type = type,
+                            key = key,
+                            rawValue = if (type.isString()) StringEncoder.decode(rawEncodedValue) else rawEncodedValue,
+                        ),
                     )
-                )
                 when (migrationResult.action) {
                     PreferenceMigrationEntry.Action.KEEP_AS_IS -> {
-                        /* Do nothing and continue as no migration is needed */
+                        // Do nothing and continue as no migration is needed
                     }
+
                     PreferenceMigrationEntry.Action.RESET -> {
                         continue
                     }
+
                     PreferenceMigrationEntry.Action.TRANSFORM -> {
                         type = migrationResult.type
                         key = migrationResult.key
-                        rawEncodedValue = if (type.isString()) {
-                            StringEncoder.encode(migrationResult.rawValue)
-                        } else {
-                            migrationResult.rawValue
-                        }
+                        rawEncodedValue =
+                            if (type.isString()) {
+                                StringEncoder.encode(migrationResult.rawValue)
+                            } else {
+                                migrationResult.rawValue
+                            }
                     }
                 }
                 val typedKey = PreferenceModel.TypedKey(type, key)
@@ -266,50 +281,56 @@ class DataStore<T : PreferenceModel> internal constructor(
     }
 
     private suspend fun <V : Any> PreferenceData<V>.init(rawEncodedValue: String?) {
-        val value = rawEncodedValue?.let { rawEncodedValue ->
-            if (type.isString()) {
-                serializer.deserialize(StringEncoder.decode(rawEncodedValue))
-            } else {
-                serializer.deserialize(rawEncodedValue)
-            }
-        }
-        init(value) { newValue ->
-            val rawEncodedValue = newValue?.let { newValue ->
+        val value =
+            rawEncodedValue?.let { rawEncodedValue ->
                 if (type.isString()) {
-                    serializer.serialize(newValue)?.let { StringEncoder.encode(it) }
+                    serializer.deserialize(StringEncoder.decode(rawEncodedValue))
                 } else {
-                    serializer.serialize(newValue)
+                    serializer.deserialize(rawEncodedValue)
                 }
             }
-            val event = Event.SetValueAndTryPersist(
-                typedKey = PreferenceModel.TypedKey(type, key),
-                rawEncodedValue = rawEncodedValue,
-            )
+        init(value) { newValue ->
+            val rawEncodedValue =
+                newValue?.let { newValue ->
+                    if (type.isString()) {
+                        serializer.serialize(newValue)?.let { StringEncoder.encode(it) }
+                    } else {
+                        serializer.serialize(newValue)
+                    }
+                }
+            val event =
+                Event.SetValueAndTryPersist(
+                    typedKey = PreferenceModel.TypedKey(type, key),
+                    rawEncodedValue = rawEncodedValue,
+                )
             eventQueue.send(event)
             event.done.consumeFirst()
         }
     }
 
-    private suspend fun persist(writer: DataStoreWriter, rawEncodedValues: RawEncodedValues) {
-        val rawDatastoreContent = buildString {
-            for ((typedKey, rawEncodedValue) in rawEncodedValues) {
-                if (rawEncodedValue == null) {
-                    continue
+    private suspend fun persist(
+        writer: DataStoreWriter,
+        rawEncodedValues: RawEncodedValues,
+    ) {
+        val rawDatastoreContent =
+            buildString {
+                for ((typedKey, rawEncodedValue) in rawEncodedValues) {
+                    if (rawEncodedValue == null) {
+                        continue
+                    }
+                    append(typedKey.type)
+                    append(DELIMITER)
+                    append(typedKey.key)
+                    append(DELIMITER)
+                    append(rawEncodedValue)
+                    appendLine()
                 }
-                append(typedKey.type)
-                append(DELIMITER)
-                append(typedKey.key)
-                append(DELIMITER)
-                append(rawEncodedValue)
-                appendLine()
             }
-        }
         writer.write(rawDatastoreContent)
     }
 
-    private fun generateEmptyRawEncodedValues(): RawEncodedValues {
-        return model.declaredPreferenceEntries.mapValues { null }.toMutableMap()
-    }
+    private fun generateEmptyRawEncodedValues(): RawEncodedValues =
+        model.declaredPreferenceEntries.mapValues { null }.toMutableMap()
 
     private data class Store(
         val loadStrategy: LoadStrategy,

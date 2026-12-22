@@ -45,275 +45,279 @@ import dev.patrickgold.jetpref.example.ui.theme.defaultColors
 
 @OptIn(ExperimentalJetPrefDatastoreUi::class)
 @Composable
-fun HomeScreen() = ScrollablePreferenceLayout(AppPrefsStore) {
-    val navController = LocalNavController.current
-    val context = LocalContext.current
+fun HomeScreen() =
+    ScrollablePreferenceLayout(AppPrefsStore) {
+        val navController = LocalNavController.current
+        val context = LocalContext.current
 
-    // TODO: fix again or remove?
+        // TODO: fix again or remove?
 //    val isDatastoreReady by prefs.datastoreReadyStatus.collectAsState()
 //    Text(text = "is datastore ready = $isDatastoreReady")
 
-    Preference(
-        onClick = { navController.navigate("color-picker-demo") },
-        title = "Color Picker Demo",
-    )
-    ListPreference(
-        prefs.theme,
-        icon = Icons.Default.Palette,
-        title = "Theme",
-        entries = Theme.listEntries(),
-    )
-    ColorPickerPreference(
-        pref = prefs.color1,
-        title = "Accent Color",
-        summary = "Without advanced and alpha",
-        defaultValueLabel = "Default",
-        icon = Icons.Default.FormatPaint,
-        defaultColors = defaultColors,
-        showAlphaSlider = false,
-        enableAdvancedLayout = false,
-        colorOverride = {
-            if (it.isMaterialYou(context)) {
-                Color.Unspecified
-            } else {
-                it
-            }
-        }
-    )
-    ColorPickerPreference(
-        pref = prefs.color2,
-        title = "Accent Color",
-        summary = "Without advanced with alpha",
-        defaultValueLabel = "Default",
-        icon = Icons.Default.FormatPaint,
-        defaultColors = defaultColors,
-        showAlphaSlider = true,
-        enableAdvancedLayout = false,
-        colorOverride = {
-            if (it.isMaterialYou(context)) {
-                Color.Unspecified
-            } else {
-                it
-            }
-        }
-    )
-    ColorPickerPreference(
-        pref = prefs.color3,
-        title = "Accent Color",
-        summary = "With advanced without alpha",
-        defaultValueLabel = "Default",
-        icon = Icons.Default.FormatPaint,
-        defaultColors = defaultColors,
-        showAlphaSlider = false,
-        enableAdvancedLayout = true,
-        colorOverride = {
-            if (it.isMaterialYou(context)) {
-                Color.Unspecified
-            } else {
-                it
-            }
-        }
-    )
-    ColorPickerPreference(
-        pref = prefs.color4,
-        title = "Accent Color",
-        summary = "With advanced and alpha",
-        defaultValueLabel = "Default",
-        icon = Icons.Default.FormatPaint,
-        defaultColors = defaultColors,
-        showAlphaSlider = true,
-        enableAdvancedLayout = true,
-        colorOverride = {
-            if (it.isMaterialYou(context)) {
-                Color.Unspecified
-            } else {
-                it
-            }
-        }
-    )
-    DialogSliderPreference(
-        primaryPref = prefs.boxSizePortrait,
-        secondaryPref = prefs.boxSizeLandscape,
-        title = "Example integer slider",
-        valueLabel = { if (it == -1) "Automatic" else "$it%" },
-        primaryLabel = "Portrait",
-        secondaryLabel = "Landscape",
-        min = -1,
-        max = 100,
-        stepIncrement = 1,
-        // Tapping causes an incorrect state to be print, see https://issuetracker.google.com/issues/181415195
-        // Dragging works fine though
-        onPreviewSelectedPrimaryValue = { Log.d("preview primary", it.toString()) },
-        onPreviewSelectedSecondaryValue = { Log.d("preview secondary", it.toString()) },
-    )
-    SwitchPreference(
-        prefs.showExampleGroup,
-        icon = ImageVector.vectorResource(R.drawable.ic_question_answer_black_24dp),
-        title = "Show example group",
-        summary = "Show/hide the example group",
-    )
-    PreferenceGroup(
-        title = "Example group",
-        visibleIf = { prefs.showExampleGroup isEqualTo true },
-        iconSpaceReserved = true,
-    ) {
-        SwitchPreference(
-            prefs.example.isButtonShowing,
-            title = "isBtnShow",
+        Preference(
+            onClick = { navController.navigate("color-picker-demo") },
+            title = "Color Picker Demo",
         )
-        SwitchPreference(
-            prefs.example.isButtonShowing2,
-            icon = ImageVector.vectorResource(R.drawable.ic_question_answer_black_24dp),
-            title = "isBtnShow2",
-            summaryOn = "Hello",
-            summaryOff = "Bye",
-            enabledIf = { prefs.example.isButtonShowing isEqualTo true },
+        ListPreference(
+            prefs.theme,
+            icon = Icons.Default.Palette,
+            title = "Theme",
+            entries = Theme.listEntries(),
+        )
+        ColorPickerPreference(
+            pref = prefs.color1,
+            title = "Accent Color",
+            summary = "Without advanced and alpha",
+            defaultValueLabel = "Default",
+            icon = Icons.Default.FormatPaint,
+            defaultColors = defaultColors,
+            showAlphaSlider = false,
+            enableAdvancedLayout = false,
+            colorOverride = {
+                if (it.isMaterialYou(context)) {
+                    Color.Unspecified
+                } else {
+                    it
+                }
+            },
+        )
+        ColorPickerPreference(
+            pref = prefs.color2,
+            title = "Accent Color",
+            summary = "Without advanced with alpha",
+            defaultValueLabel = "Default",
+            icon = Icons.Default.FormatPaint,
+            defaultColors = defaultColors,
+            showAlphaSlider = true,
+            enableAdvancedLayout = false,
+            colorOverride = {
+                if (it.isMaterialYou(context)) {
+                    Color.Unspecified
+                } else {
+                    it
+                }
+            },
+        )
+        ColorPickerPreference(
+            pref = prefs.color3,
+            title = "Accent Color",
+            summary = "With advanced without alpha",
+            defaultValueLabel = "Default",
+            icon = Icons.Default.FormatPaint,
+            defaultColors = defaultColors,
+            showAlphaSlider = false,
+            enableAdvancedLayout = true,
+            colorOverride = {
+                if (it.isMaterialYou(context)) {
+                    Color.Unspecified
+                } else {
+                    it
+                }
+            },
+        )
+        ColorPickerPreference(
+            pref = prefs.color4,
+            title = "Accent Color",
+            summary = "With advanced and alpha",
+            defaultValueLabel = "Default",
+            icon = Icons.Default.FormatPaint,
+            defaultColors = defaultColors,
+            showAlphaSlider = true,
+            enableAdvancedLayout = true,
+            colorOverride = {
+                if (it.isMaterialYou(context)) {
+                    Color.Unspecified
+                } else {
+                    it
+                }
+            },
         )
         DialogSliderPreference(
-            prefs.example.buttonSize,
-            title = "Button Size",
-            valueLabel = { "$it%" },
-            min = 0,
+            primaryPref = prefs.boxSizePortrait,
+            secondaryPref = prefs.boxSizeLandscape,
+            title = "Example integer slider",
+            valueLabel = { if (it == -1) "Automatic" else "$it%" },
+            primaryLabel = "Portrait",
+            secondaryLabel = "Landscape",
+            min = -1,
             max = 100,
             stepIncrement = 1,
+            // Tapping causes an incorrect state to be print, see https://issuetracker.google.com/issues/181415195
+            // Dragging works fine though
+            onPreviewSelectedPrimaryValue = { Log.d("preview primary", it.toString()) },
+            onPreviewSelectedSecondaryValue = { Log.d("preview secondary", it.toString()) },
         )
-        DialogSliderPreference(
-            prefs.example.buttonWidth,
-            title = "Button Size",
-            valueLabel = { "$it dp" },
-            min = 0,
-            max = 100,
-            stepIncrement = 5,
+        SwitchPreference(
+            prefs.showExampleGroup,
+            icon = ImageVector.vectorResource(R.drawable.ic_question_answer_black_24dp),
+            title = "Show example group",
+            summary = "Show/hide the example group",
         )
-        DialogSliderPreference(
-            prefs.example.mainFontSize,
-            title = "Main Font Size",
-            valueLabel = { "$it sp" },
-            min = 0.0,
-            max = 100.0,
-            stepIncrement = 5.0,
-        )
-        DialogSliderPreference(
-            prefs.example.fontSize,
-            title = "Font Size",
-            valueLabel = { "$it sp" },
-            min = 0.0f,
-            max = 100.0f,
-            stepIncrement = 5.0f,
-        )
-    }
-    ListPreference(
-        prefs.example.title,
-        title = "Some lengthy title about this entry some lengthy title about this entry.",
-        entries = listPrefEntries {
-            entry(
-                key = "str1",
-                label = "String 1",
-                description = "Some lengthy description about this entry.",
-                showDescriptionOnlyIfSelected = true,
+        PreferenceGroup(
+            title = "Example group",
+            visibleIf = { prefs.showExampleGroup isEqualTo true },
+            iconSpaceReserved = true,
+        ) {
+            SwitchPreference(
+                prefs.example.isButtonShowing,
+                title = "isBtnShow",
             )
-            entry(
-                key = "str2",
-                label = "String 2",
-                description = "Some lengthy description about this entry.",
-                showDescriptionOnlyIfSelected = true,
+            SwitchPreference(
+                prefs.example.isButtonShowing2,
+                icon = ImageVector.vectorResource(R.drawable.ic_question_answer_black_24dp),
+                title = "isBtnShow2",
+                summaryOn = "Hello",
+                summaryOff = "Bye",
+                enabledIf = { prefs.example.isButtonShowing isEqualTo true },
             )
-            entry(
-                key = "str3",
-                label = "String 3",
-                description = "Some lengthy description about this entry.",
-                showDescriptionOnlyIfSelected = true,
+            DialogSliderPreference(
+                prefs.example.buttonSize,
+                title = "Button Size",
+                valueLabel = { "$it%" },
+                min = 0,
+                max = 100,
+                stepIncrement = 1,
             )
-        },
-    )
-    ListPreference(
-        listPref = prefs.example.title,
-        switchPref = prefs.example.showTitle,
-        title = "Some lengthy title about this entry some lengthy title about this entry.",
-        summarySwitchDisabled = "off",
-        entries = listPrefEntries {
-            entry(
-                key = "str1",
-                label = "String 1",
-                description = "Some lengthy description about this entry.",
-                showDescriptionOnlyIfSelected = true,
+            DialogSliderPreference(
+                prefs.example.buttonWidth,
+                title = "Button Size",
+                valueLabel = { "$it dp" },
+                min = 0,
+                max = 100,
+                stepIncrement = 5,
             )
-            entry(
-                key = "str2",
-                label = "String 2",
-                description = "Some lengthy description about this entry.",
-                showDescriptionOnlyIfSelected = true,
+            DialogSliderPreference(
+                prefs.example.mainFontSize,
+                title = "Main Font Size",
+                valueLabel = { "$it sp" },
+                min = 0.0,
+                max = 100.0,
+                stepIncrement = 5.0,
             )
-            entry(
-                key = "str3",
-                label = "String 3",
-                description = "Some lengthy description about this entry.",
-                showDescriptionOnlyIfSelected = true,
-            )
-        },
-    )
-    TextFieldPreference(
-        prefs.example.description,
-        title = "Description",
-        summaryIfBlank = "(blank)",
-        summaryIfEmpty = "(empty)",
-    )
-    TextFieldPreference(
-        prefs.example.itemKey,
-        title = "Item key",
-        validateValue = {
-            "[a-z0-9_]+".toRegex().matches(it) || error("Invalid key")
-        },
-        transformValue = { it.trim() },
-    )
-    ListPreference(
-        listPref = prefs.example.longListPref,
-        title = "Test the scroll behaviour",
-        entries = listPrefEntries {
-            entry(
-                "str1",
-                "String 1"
-            )
-            entry(
-                "str2",
-                "String 2"
-            )
-            entry(
-                "str3",
-                "String 3"
-            )
-            entry(
-                "str4",
-                "String 4"
-            )
-            entry(
-                "str5",
-                "String 5"
-            )
-            entry(
-                "str6",
-                "String 6"
-            )
-            entry(
-                "str7",
-                "String 7"
-            )
-            entry(
-                "str8",
-                "String 8"
-            )
-            entry(
-                "str9",
-                "String 9"
-            )
-            entry(
-                "str10",
-                "String 10"
+            DialogSliderPreference(
+                prefs.example.fontSize,
+                title = "Font Size",
+                valueLabel = { "$it sp" },
+                min = 0.0f,
+                max = 100.0f,
+                stepIncrement = 5.0f,
             )
         }
-    )
-    LocalTimePickerPreference(
-        pref = prefs.example.time,
-        title = "Test time"
-    )
-}
+        ListPreference(
+            prefs.example.title,
+            title = "Some lengthy title about this entry some lengthy title about this entry.",
+            entries =
+                listPrefEntries {
+                    entry(
+                        key = "str1",
+                        label = "String 1",
+                        description = "Some lengthy description about this entry.",
+                        showDescriptionOnlyIfSelected = true,
+                    )
+                    entry(
+                        key = "str2",
+                        label = "String 2",
+                        description = "Some lengthy description about this entry.",
+                        showDescriptionOnlyIfSelected = true,
+                    )
+                    entry(
+                        key = "str3",
+                        label = "String 3",
+                        description = "Some lengthy description about this entry.",
+                        showDescriptionOnlyIfSelected = true,
+                    )
+                },
+        )
+        ListPreference(
+            listPref = prefs.example.title,
+            switchPref = prefs.example.showTitle,
+            title = "Some lengthy title about this entry some lengthy title about this entry.",
+            summarySwitchDisabled = "off",
+            entries =
+                listPrefEntries {
+                    entry(
+                        key = "str1",
+                        label = "String 1",
+                        description = "Some lengthy description about this entry.",
+                        showDescriptionOnlyIfSelected = true,
+                    )
+                    entry(
+                        key = "str2",
+                        label = "String 2",
+                        description = "Some lengthy description about this entry.",
+                        showDescriptionOnlyIfSelected = true,
+                    )
+                    entry(
+                        key = "str3",
+                        label = "String 3",
+                        description = "Some lengthy description about this entry.",
+                        showDescriptionOnlyIfSelected = true,
+                    )
+                },
+        )
+        TextFieldPreference(
+            prefs.example.description,
+            title = "Description",
+            summaryIfBlank = "(blank)",
+            summaryIfEmpty = "(empty)",
+        )
+        TextFieldPreference(
+            prefs.example.itemKey,
+            title = "Item key",
+            validateValue = {
+                "[a-z0-9_]+".toRegex().matches(it) || error("Invalid key")
+            },
+            transformValue = { it.trim() },
+        )
+        ListPreference(
+            listPref = prefs.example.longListPref,
+            title = "Test the scroll behaviour",
+            entries =
+                listPrefEntries {
+                    entry(
+                        "str1",
+                        "String 1",
+                    )
+                    entry(
+                        "str2",
+                        "String 2",
+                    )
+                    entry(
+                        "str3",
+                        "String 3",
+                    )
+                    entry(
+                        "str4",
+                        "String 4",
+                    )
+                    entry(
+                        "str5",
+                        "String 5",
+                    )
+                    entry(
+                        "str6",
+                        "String 6",
+                    )
+                    entry(
+                        "str7",
+                        "String 7",
+                    )
+                    entry(
+                        "str8",
+                        "String 8",
+                    )
+                    entry(
+                        "str9",
+                        "String 9",
+                    )
+                    entry(
+                        "str10",
+                        "String 10",
+                    )
+                },
+        )
+        LocalTimePickerPreference(
+            pref = prefs.example.time,
+            title = "Test time",
+        )
+    }

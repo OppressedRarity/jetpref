@@ -23,7 +23,7 @@ internal object Validator {
     fun validateFileName(fileName: String): String {
         if (!FILE_NAME_REGEX.matches(fileName)) {
             throw IllegalArgumentException(
-                "Datastore file name '$fileName' does not conform to the expected format of $FILE_NAME_REGEX"
+                "Datastore file name '$fileName' does not conform to the expected format of $FILE_NAME_REGEX",
             )
         }
         return fileName
@@ -32,7 +32,7 @@ internal object Validator {
     fun validateKey(key: String): String {
         if (!KEY_REGEX.matches(key)) {
             throw IllegalArgumentException(
-                "Preference key '$key' does not conform to the expected format of $KEY_REGEX"
+                "Preference key '$key' does not conform to the expected format of $KEY_REGEX",
             )
         }
         return key

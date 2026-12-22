@@ -16,11 +16,11 @@
 
 package com.example.tests
 
-import dev.patrickgold.jetpref.datastore.runtime.PreferenceModelNotFoundException
 import dev.patrickgold.jetpref.datastore.annotations.Preferences
 import dev.patrickgold.jetpref.datastore.jetprefDataStoreOf
 import dev.patrickgold.jetpref.datastore.model.LocalTime
 import dev.patrickgold.jetpref.datastore.model.PreferenceModel
+import dev.patrickgold.jetpref.datastore.runtime.PreferenceModelNotFoundException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -44,10 +44,11 @@ class ModelProcessorTest {
     fun `nested shallow model correctly generated`() {
         val prefs by jetprefDataStoreOf(NestedShallowModel::class)
         assertEquals(
-            expected = mapOf(
-                prefs.numericPref.typedKey to prefs.numericPref,
-                prefs.theme.stringPref.typedKey to prefs.theme.stringPref,
-            ),
+            expected =
+                mapOf(
+                    prefs.numericPref.typedKey to prefs.numericPref,
+                    prefs.theme.stringPref.typedKey to prefs.theme.stringPref,
+                ),
             actual = prefs.declaredPreferenceEntries,
         )
     }
@@ -56,12 +57,13 @@ class ModelProcessorTest {
     fun `nested deep model correctly generated`() {
         val prefs by jetprefDataStoreOf(NestedDeepModel::class)
         assertEquals(
-            expected = mapOf(
-                prefs.numericPref.typedKey to prefs.numericPref,
-                prefs.theme.stringPref.typedKey to prefs.theme.stringPref,
-                prefs.system.time.typedKey to prefs.system.time,
-                prefs.system.audio.floatPref.typedKey to prefs.system.audio.floatPref,
-            ),
+            expected =
+                mapOf(
+                    prefs.numericPref.typedKey to prefs.numericPref,
+                    prefs.theme.stringPref.typedKey to prefs.theme.stringPref,
+                    prefs.system.time.typedKey to prefs.system.time,
+                    prefs.system.audio.floatPref.typedKey to prefs.system.audio.floatPref,
+                ),
             actual = prefs.declaredPreferenceEntries,
         )
     }
@@ -70,10 +72,11 @@ class ModelProcessorTest {
     fun `model with symbols requiring backtick escaping correctly generated`() {
         val prefs by jetprefDataStoreOf(`Model with symbols requiring backtick escaping`::class)
         assertEquals(
-            expected = mapOf(
-                prefs.`property with spaces`.typedKey to prefs.`property with spaces`,
-                prefs.`pref-group`.`package+name`.typedKey to prefs.`pref-group`.`package+name`,
-            ),
+            expected =
+                mapOf(
+                    prefs.`property with spaces`.typedKey to prefs.`property with spaces`,
+                    prefs.`pref-group`.`package+name`.typedKey to prefs.`pref-group`.`package+name`,
+                ),
             actual = prefs.declaredPreferenceEntries,
         )
     }
@@ -90,7 +93,6 @@ class ModelProcessorTest {
                 jetprefDataStoreOf(modelClass)
             }
         }
-
     }
 }
 
@@ -105,112 +107,134 @@ abstract class EmptyModelWithoutAnnotation : PreferenceModel()
 
 @Preferences
 abstract class FlatModel : PreferenceModel() {
-    val numericPref = int(
-        key = "numeric_pref",
-        default = 0,
-    )
+    val numericPref =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
 }
 
 @Suppress("unused")
 abstract class FlatModelWithoutAnnotation : PreferenceModel() {
-    val numericPref = int(
-        key = "numeric_pref",
-        default = 0,
-    )
+    val numericPref =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
 }
 
 @Preferences
 abstract class NestedShallowModel : PreferenceModel() {
-    val numericPref = int(
-        key = "numeric_pref",
-        default = 0,
-    )
+    val numericPref =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
 
     val theme = Theme()
+
     inner class Theme {
-        val stringPref = string(
-            key = "string_pref",
-            default = "hello world",
-        )
+        val stringPref =
+            string(
+                key = "string_pref",
+                default = "hello world",
+            )
     }
 }
 
 @Suppress("unused")
 abstract class NestedShallowModelWithoutAnnotation : PreferenceModel() {
-    val numericPref = int(
-        key = "numeric_pref",
-        default = 0,
-    )
+    val numericPref =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
 
     val theme = Theme()
+
     inner class Theme {
-        val stringPref = string(
-            key = "string_pref",
-            default = "hello world",
-        )
+        val stringPref =
+            string(
+                key = "string_pref",
+                default = "hello world",
+            )
     }
 }
 
 @Preferences
 abstract class NestedDeepModel : PreferenceModel() {
-    val numericPref = int(
-        key = "numeric_pref",
-        default = 0,
-    )
+    val numericPref =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
 
     val theme = Theme()
+
     inner class Theme {
-        val stringPref = string(
-            key = "string_pref",
-            default = "hello world",
-        )
+        val stringPref =
+            string(
+                key = "string_pref",
+                default = "hello world",
+            )
     }
 
     val system = System()
+
     inner class System {
-        val time = localTime(
-            key = "local_time_pref",
-            default = LocalTime(3, 45),
-        )
+        val time =
+            localTime(
+                key = "local_time_pref",
+                default = LocalTime(3, 45),
+            )
 
         val audio = Audio()
+
         inner class Audio {
-            val floatPref = float(
-                key = "float_pref",
-                default = 1.0f,
-            )
+            val floatPref =
+                float(
+                    key = "float_pref",
+                    default = 1.0f,
+                )
         }
     }
 }
 
 @Suppress("unused")
 abstract class NestedDeepModelWithoutAnnotation : PreferenceModel() {
-    val numericPref = int(
-        key = "numeric_pref",
-        default = 0,
-    )
+    val numericPref =
+        int(
+            key = "numeric_pref",
+            default = 0,
+        )
 
     val theme = Theme()
+
     inner class Theme {
-        val stringPref = string(
-            key = "string_pref",
-            default = "hello world",
-        )
+        val stringPref =
+            string(
+                key = "string_pref",
+                default = "hello world",
+            )
     }
 
     val system = System()
+
     inner class System {
-        val time = localTime(
-            key = "local_time_pref",
-            default = LocalTime(3, 45),
-        )
+        val time =
+            localTime(
+                key = "local_time_pref",
+                default = LocalTime(3, 45),
+            )
 
         val audio = Audio()
+
         inner class Audio {
-            val floatPref = float(
-                key = "float_pref",
-                default = 1.0f,
-            )
+            val floatPref =
+                float(
+                    key = "float_pref",
+                    default = 1.0f,
+                )
         }
     }
 }
@@ -218,16 +242,19 @@ abstract class NestedDeepModelWithoutAnnotation : PreferenceModel() {
 @Suppress("ClassName", "PropertyName")
 @Preferences
 abstract class `Model with symbols requiring backtick escaping` : PreferenceModel() {
-    val `property with spaces` = int(
-        key = "property_with_spaces",
-        default = 0,
-    )
+    val `property with spaces` =
+        int(
+            key = "property_with_spaces",
+            default = 0,
+        )
 
     val `pref-group` = `Pref Group`()
+
     inner class `Pref Group` {
-        val `package+name` = string(
-            key = "package_name",
-            default = "",
-        )
+        val `package+name` =
+            string(
+                key = "package_name",
+                default = "",
+            )
     }
 }

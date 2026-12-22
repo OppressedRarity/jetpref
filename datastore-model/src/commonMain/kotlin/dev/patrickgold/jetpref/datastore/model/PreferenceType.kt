@@ -19,14 +19,21 @@ package dev.patrickgold.jetpref.datastore.model
 import dev.patrickgold.jetpref.datastore.annotations.PreferenceTypeId
 
 @ConsistentCopyVisibility
-data class PreferenceType private constructor(@PreferenceTypeId val id: String) {
+data class PreferenceType private constructor(
+    @PreferenceTypeId val id: String,
+) {
     companion object {
-        @PreferenceTypeId private const val BOOLEAN: String =       "b"
-        @PreferenceTypeId private const val DOUBLE: String =        "d"
-        @PreferenceTypeId private const val FLOAT: String =         "f"
-        @PreferenceTypeId private const val INTEGER: String =       "i"
-        @PreferenceTypeId private const val LONG: String =          "l"
-        @PreferenceTypeId private const val STRING: String =        "s"
+        @PreferenceTypeId private const val BOOLEAN: String = "b"
+
+        @PreferenceTypeId private const val DOUBLE: String = "d"
+
+        @PreferenceTypeId private const val FLOAT: String = "f"
+
+        @PreferenceTypeId private const val INTEGER: String = "i"
+
+        @PreferenceTypeId private const val LONG: String = "l"
+
+        @PreferenceTypeId private const val STRING: String = "s"
 
         fun boolean() = PreferenceType(BOOLEAN)
 
@@ -40,17 +47,20 @@ data class PreferenceType private constructor(@PreferenceTypeId val id: String) 
 
         fun string() = PreferenceType(STRING)
 
-        fun from(@PreferenceTypeId id: String) = PreferenceType(id)
+        fun from(
+            @PreferenceTypeId id: String,
+        ) = PreferenceType(id)
     }
 
     fun isValid() = isPrimitive()
 
     fun isInvalid() = !isValid()
 
-    fun isPrimitive() = when (id) {
-        BOOLEAN, DOUBLE, FLOAT, INTEGER, LONG, STRING -> true
-        else -> false
-    }
+    fun isPrimitive() =
+        when (id) {
+            BOOLEAN, DOUBLE, FLOAT, INTEGER, LONG, STRING -> true
+            else -> false
+        }
 
     fun isBoolean() = id == BOOLEAN
 
@@ -64,7 +74,5 @@ data class PreferenceType private constructor(@PreferenceTypeId val id: String) 
 
     fun isString() = id == STRING
 
-    override fun toString(): String {
-        return id
-    }
+    override fun toString(): String = id
 }

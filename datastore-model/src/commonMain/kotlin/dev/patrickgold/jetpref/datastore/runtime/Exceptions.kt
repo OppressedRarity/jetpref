@@ -29,9 +29,9 @@ class PreferenceModelNotFoundException(
     modelQualifiedName: String,
     cause: Throwable,
 ) : Exception(
-    "No preference model with qualified name '$modelQualifiedName' could be found",
-    cause,
-)
+        "No preference model with qualified name '$modelQualifiedName' could be found",
+        cause,
+    )
 
 /**
  * Exception indicating that a preference model contains duplicate keys.
@@ -45,7 +45,7 @@ class PreferenceModelDuplicateKeyException(
     modelQualifiedName: String,
     duplicates: Map<String, List<String>>,
 ) : Exception(
-    buildString {
-        appendLine("Preference model '$modelQualifiedName' contains duplicate keys $duplicates")
-    },
-)
+        buildString {
+            appendLine("Preference model '$modelQualifiedName' contains duplicate keys $duplicates")
+        },
+    )

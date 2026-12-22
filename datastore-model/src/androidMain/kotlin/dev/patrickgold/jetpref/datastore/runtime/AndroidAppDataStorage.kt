@@ -29,7 +29,7 @@ object AndroidAppDataStorage {
 private fun androidAppDataStorageOf(
     context: Context,
     datastoreName: String,
-) : FileBasedStorage {
+): FileBasedStorage {
     Validator.validateFileName(datastoreName)
     val path = context.jetprefDatastoreDir.jetprefDatastoreFile(datastoreName).absolutePath
     return FileBasedStorage(path)
@@ -64,11 +64,12 @@ suspend fun <T : PreferenceModel> DataStore<T>.initAndroid(
     val storageProvider = androidAppDataStorageOf(context, datastoreName)
     return this.init(
         loadStrategy = LoadStrategy.UseReader(storageProvider),
-        persistStrategy = if (shouldPersist) {
-            PersistStrategy.UseWriter(storageProvider)
-        } else {
-            PersistStrategy.Disabled
-        },
+        persistStrategy =
+            if (shouldPersist) {
+                PersistStrategy.UseWriter(storageProvider)
+            } else {
+                PersistStrategy.Disabled
+            },
     )
 }
 
@@ -84,6 +85,5 @@ suspend fun <T : PreferenceModel> DataStore<T>.initAndroid(
 val Context.jetprefDatastoreDir: File
     get() = File(this.filesDir.parent, AndroidAppDataStorage.JETPREF_DIR_NAME)
 
-private fun File.jetprefDatastoreFile(name: String): File {
-    return File(this, "$name.${AndroidAppDataStorage.JETPREF_FILE_EXT}")
-}
+private fun File.jetprefDatastoreFile(name: String): File =
+    File(this, "$name.${AndroidAppDataStorage.JETPREF_FILE_EXT}")

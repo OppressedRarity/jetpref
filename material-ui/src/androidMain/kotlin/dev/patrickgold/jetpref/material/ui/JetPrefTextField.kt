@@ -70,12 +70,18 @@ fun JetPrefTextField(
     interactionSource: MutableInteractionSource? = null,
     appearance: JetPrefTextFieldAppearance = JetPrefTextFieldDefaults.filled(),
 ) {
-    val labelComposable = label ?: labelText?.let { {
-        Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    } }
-    val placeholderComposable = placeholder ?: placeholderText?.let { {
-        Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    } }
+    val labelComposable =
+        label ?: labelText?.let {
+            {
+                Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    val placeholderComposable =
+        placeholder ?: placeholderText?.let {
+            {
+                Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
 
     when (appearance.style) {
         JetPrefTextFieldStyle.Filled -> {
@@ -105,6 +111,7 @@ fun JetPrefTextField(
                 appearance.colors,
             )
         }
+
         JetPrefTextFieldStyle.Outlined -> {
             OutlinedTextField(
                 value,
@@ -171,12 +178,18 @@ fun JetPrefTextField(
     interactionSource: MutableInteractionSource? = null,
     appearance: JetPrefTextFieldAppearance = JetPrefTextFieldDefaults.filled(),
 ) {
-    val labelComposable = label ?: labelText?.let { {
-        Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    } }
-    val placeholderComposable = placeholder ?: placeholderText?.let { {
-        Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    } }
+    val labelComposable =
+        label ?: labelText?.let {
+            {
+                Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    val placeholderComposable =
+        placeholder ?: placeholderText?.let {
+            {
+                Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
 
     when (appearance.style) {
         JetPrefTextFieldStyle.Filled -> {
@@ -206,6 +219,7 @@ fun JetPrefTextField(
                 appearance.colors,
             )
         }
+
         JetPrefTextFieldStyle.Outlined -> {
             OutlinedTextField(
                 value,

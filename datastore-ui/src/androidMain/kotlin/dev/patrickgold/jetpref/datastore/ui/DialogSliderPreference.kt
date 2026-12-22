@@ -71,12 +71,19 @@ object DialogSliderPreferenceDefaults {
         disabledActiveTickColor: Color = Color.Transparent,
         disabledInactiveTrackColor: Color = Color.Unspecified,
         disabledInactiveTickColor: Color = Color.Transparent,
-    ): SliderColors {
-        return SliderDefaults.colors(
-            thumbColor, activeTrackColor, activeTickColor, inactiveTrackColor, inactiveTickColor, disabledThumbColor,
-            disabledActiveTrackColor, disabledActiveTickColor, disabledInactiveTrackColor, disabledInactiveTickColor,
+    ): SliderColors =
+        SliderDefaults.colors(
+            thumbColor,
+            activeTrackColor,
+            activeTickColor,
+            inactiveTrackColor,
+            inactiveTickColor,
+            disabledThumbColor,
+            disabledActiveTrackColor,
+            disabledActiveTickColor,
+            disabledInactiveTrackColor,
+            disabledInactiveTickColor,
         )
-    }
 }
 
 @ExperimentalJetPrefDatastoreUi
@@ -147,15 +154,17 @@ internal fun <V> DialogSliderPreference(
         ) {
             Column {
                 Text(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 8.dp),
+                    modifier =
+                        Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(top = 8.dp),
                     text = valueLabel(convertToV(sliderValue)),
                 )
                 Slider(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
                     value = sliderValue,
                     valueRange = min.toFloat()..max.toFloat(),
                     steps = ((max.toFloat() - min.toFloat()) / stepIncrement.toFloat()).roundToInt() - 1,
@@ -245,18 +254,20 @@ internal fun <V> DialogSliderPreference(
         ) {
             Column {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(primaryLabel)
                     Text(valueLabel(primarySliderValue))
                 }
                 Slider(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
                     value = primarySliderValue.toFloat(),
                     valueRange = min.toFloat()..max.toFloat(),
                     steps = ((max.toFloat() - min.toFloat()) / stepIncrement.toFloat()).toInt() - 1,
@@ -265,18 +276,20 @@ internal fun <V> DialogSliderPreference(
                     colors = sliderColors,
                 )
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(secondaryLabel)
                     Text(valueLabel(secondarySliderValue))
                 }
                 Slider(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
                     value = secondarySliderValue.toFloat(),
                     valueRange = min.toFloat()..max.toFloat(),
                     steps = ((max.toFloat() - min.toFloat()) / stepIncrement.toFloat()).toInt() - 1,
@@ -338,8 +351,22 @@ fun DialogSliderPreference(
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     DialogSliderPreference(
-        pref, modifier, shapes, icon, iconSpaceReserved, title, valueLabel, summary, min, max,
-        stepIncrement, onPreviewSelectedValue, sliderColors, dialogStrings, enabledIf, visibleIf,
+        pref,
+        modifier,
+        shapes,
+        icon,
+        iconSpaceReserved,
+        title,
+        valueLabel,
+        summary,
+        min,
+        max,
+        stepIncrement,
+        onPreviewSelectedValue,
+        sliderColors,
+        dialogStrings,
+        enabledIf,
+        visibleIf,
     ) {
         try {
             it.roundToInt()
@@ -408,9 +435,26 @@ fun DialogSliderPreference(
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     DialogSliderPreference(
-        primaryPref, secondaryPref, modifier, shapes, icon, iconSpaceReserved, title, primaryLabel,
-        secondaryLabel, valueLabel, summary, min, max, stepIncrement, onPreviewSelectedPrimaryValue,
-        onPreviewSelectedSecondaryValue, sliderColors, dialogStrings, enabledIf, visibleIf,
+        primaryPref,
+        secondaryPref,
+        modifier,
+        shapes,
+        icon,
+        iconSpaceReserved,
+        title,
+        primaryLabel,
+        secondaryLabel,
+        valueLabel,
+        summary,
+        min,
+        max,
+        stepIncrement,
+        onPreviewSelectedPrimaryValue,
+        onPreviewSelectedSecondaryValue,
+        sliderColors,
+        dialogStrings,
+        enabledIf,
+        visibleIf,
     ) {
         try {
             it.roundToInt()
@@ -469,8 +513,22 @@ fun DialogSliderPreference(
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     DialogSliderPreference(
-        pref, modifier, shapes, icon, iconSpaceReserved, title, valueLabel, summary, min, max,
-        stepIncrement, onPreviewSelectedValue, sliderColors, dialogStrings, enabledIf, visibleIf,
+        pref,
+        modifier,
+        shapes,
+        icon,
+        iconSpaceReserved,
+        title,
+        valueLabel,
+        summary,
+        min,
+        max,
+        stepIncrement,
+        onPreviewSelectedValue,
+        sliderColors,
+        dialogStrings,
+        enabledIf,
+        visibleIf,
     ) {
         try {
             it.roundToLong()
@@ -539,9 +597,26 @@ fun DialogSliderPreference(
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     DialogSliderPreference(
-        primaryPref, secondaryPref, modifier, shapes, icon, iconSpaceReserved, title, primaryLabel,
-        secondaryLabel, valueLabel, summary, min, max, stepIncrement, onPreviewSelectedPrimaryValue,
-        onPreviewSelectedSecondaryValue, sliderColors, dialogStrings, enabledIf, visibleIf,
+        primaryPref,
+        secondaryPref,
+        modifier,
+        shapes,
+        icon,
+        iconSpaceReserved,
+        title,
+        primaryLabel,
+        secondaryLabel,
+        valueLabel,
+        summary,
+        min,
+        max,
+        stepIncrement,
+        onPreviewSelectedPrimaryValue,
+        onPreviewSelectedSecondaryValue,
+        sliderColors,
+        dialogStrings,
+        enabledIf,
+        visibleIf,
     ) {
         try {
             it.roundToLong()
@@ -600,8 +675,22 @@ fun DialogSliderPreference(
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     DialogSliderPreference(
-        pref, modifier, shapes, icon, iconSpaceReserved, title, valueLabel, summary, min, max,
-        stepIncrement, onPreviewSelectedValue, sliderColors, dialogStrings, enabledIf, visibleIf,
+        pref,
+        modifier,
+        shapes,
+        icon,
+        iconSpaceReserved,
+        title,
+        valueLabel,
+        summary,
+        min,
+        max,
+        stepIncrement,
+        onPreviewSelectedValue,
+        sliderColors,
+        dialogStrings,
+        enabledIf,
+        visibleIf,
     ) { it.toDouble() }
 }
 
@@ -664,9 +753,26 @@ fun DialogSliderPreference(
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     DialogSliderPreference(
-        primaryPref, secondaryPref, modifier, shapes, icon, iconSpaceReserved, title, primaryLabel,
-        secondaryLabel, valueLabel, summary, min, max, stepIncrement, onPreviewSelectedPrimaryValue,
-        onPreviewSelectedSecondaryValue, sliderColors, dialogStrings, enabledIf, visibleIf,
+        primaryPref,
+        secondaryPref,
+        modifier,
+        shapes,
+        icon,
+        iconSpaceReserved,
+        title,
+        primaryLabel,
+        secondaryLabel,
+        valueLabel,
+        summary,
+        min,
+        max,
+        stepIncrement,
+        onPreviewSelectedPrimaryValue,
+        onPreviewSelectedSecondaryValue,
+        sliderColors,
+        dialogStrings,
+        enabledIf,
+        visibleIf,
     ) { it.toDouble() }
 }
 
@@ -719,8 +825,22 @@ fun DialogSliderPreference(
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     DialogSliderPreference(
-        pref, modifier, shapes, icon, iconSpaceReserved, title, valueLabel, summary, min, max,
-        stepIncrement, onPreviewSelectedValue, sliderColors, dialogStrings, enabledIf, visibleIf,
+        pref,
+        modifier,
+        shapes,
+        icon,
+        iconSpaceReserved,
+        title,
+        valueLabel,
+        summary,
+        min,
+        max,
+        stepIncrement,
+        onPreviewSelectedValue,
+        sliderColors,
+        dialogStrings,
+        enabledIf,
+        visibleIf,
     ) { it }
 }
 
@@ -783,8 +903,25 @@ fun DialogSliderPreference(
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     DialogSliderPreference(
-        primaryPref, secondaryPref, modifier, shapes, icon, iconSpaceReserved, title, primaryLabel,
-        secondaryLabel, valueLabel, summary, min, max, stepIncrement, onPreviewSelectedPrimaryValue,
-        onPreviewSelectedSecondaryValue, sliderColors, dialogStrings, enabledIf, visibleIf,
+        primaryPref,
+        secondaryPref,
+        modifier,
+        shapes,
+        icon,
+        iconSpaceReserved,
+        title,
+        primaryLabel,
+        secondaryLabel,
+        valueLabel,
+        summary,
+        min,
+        max,
+        stepIncrement,
+        onPreviewSelectedPrimaryValue,
+        onPreviewSelectedSecondaryValue,
+        sliderColors,
+        dialogStrings,
+        enabledIf,
+        visibleIf,
     ) { it }
 }

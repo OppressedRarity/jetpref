@@ -91,11 +91,12 @@ fun Preference(
                 )
             } else {
                 JetPrefListItem(
-                    modifier = modifier.clickable(
-                        enabled = isEnabled,
-                        role = Role.Button,
-                        onClick = onClick,
-                    ),
+                    modifier =
+                        modifier.clickable(
+                            enabled = isEnabled,
+                            role = Role.Button,
+                            onClick = onClick,
+                        ),
                     icon = maybeJetIcon(imageVector = icon, iconSpaceReserved = iconSpaceReserved),
                     overlineText = overlineText,
                     text = title,
@@ -148,12 +149,13 @@ fun Preference(
                 )
             } else {
                 JetPrefListItem(
-                    modifier = modifier.toggleable(
-                        value = checked,
-                        enabled = isEnabled,
-                        role = Role.Switch,
-                        onValueChange = onCheckedChange,
-                    ),
+                    modifier =
+                        modifier.toggleable(
+                            value = checked,
+                            enabled = isEnabled,
+                            role = Role.Switch,
+                            onValueChange = onCheckedChange,
+                        ),
                     icon = maybeJetIcon(imageVector = icon, iconSpaceReserved = iconSpaceReserved),
                     overlineText = overlineText,
                     text = title,

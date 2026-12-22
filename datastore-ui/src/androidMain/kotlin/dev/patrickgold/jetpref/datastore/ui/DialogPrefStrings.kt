@@ -28,13 +28,14 @@ data class DialogPrefStrings(
     val neutralLabel: String,
 )
 
-val LocalDefaultDialogPrefStrings = staticCompositionLocalOf {
-    DialogPrefStrings(
-        confirmLabel = "Ok",
-        dismissLabel = "Cancel",
-        neutralLabel = "Default",
-    )
-}
+val LocalDefaultDialogPrefStrings =
+    staticCompositionLocalOf {
+        DialogPrefStrings(
+            confirmLabel = "Ok",
+            dismissLabel = "Cancel",
+            neutralLabel = "Default",
+        )
+    }
 
 /**
  * Provides the default button strings to use for all preferences
@@ -54,9 +55,10 @@ fun ProvideDefaultDialogPrefStrings(
     neutralLabel: String = "Default",
     content: @Composable () -> Unit,
 ) {
-    val dialogPrefStrings = remember(confirmLabel, dismissLabel, neutralLabel) {
-        DialogPrefStrings(confirmLabel, dismissLabel, neutralLabel)
-    }
+    val dialogPrefStrings =
+        remember(confirmLabel, dismissLabel, neutralLabel) {
+            DialogPrefStrings(confirmLabel, dismissLabel, neutralLabel)
+        }
     CompositionLocalProvider(
         LocalDefaultDialogPrefStrings provides dialogPrefStrings,
         content = content,
