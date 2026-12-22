@@ -40,16 +40,18 @@ import kotlinx.coroutines.launch
  *
  * @param pref The boolean preference data entry from the datastore.
  * @param modifier Modifier to be applied to the underlying list item.
- * @param shapes Optional [ListItemShapes] for the list item.
  * @param icon The [ImageVector] of the list entry.
- * @param iconSpaceReserved Whether the icon space should be reserved.
- * @param title The title of this preference.
- * @param summary The summary shown as secondary text.
- * @param summaryOn Summary when state is `true`.
- * @param summaryOff Summary when state is `false`.
- * @param showSwitchIcons Whether to show check/cross icons on the switch thumb.
- * @param enabledIf Evaluator for dynamic enabled state.
- * @param visibleIf Evaluator for dynamic visible state.
+ * @param iconSpaceReserved Whether the icon space should be reserved even if no icon is provided.
+ * @param title The title of this preference, shown as the list item primary text (max 1 line).
+ * @param summary The summary of this preference, shown as the list item secondary text (max 2 lines).
+ * @param summaryOn The summary of this preference if the state is `true`. If this is specified it will override
+ *  provided [summary]. Shown as the list item secondary text (max 2 lines).
+ * @param summaryOff The summary of this preference if the state is `false`. If this is specified it will override
+ *  provided [summary]. Shown as the list item secondary text (max 2 lines).
+ * @param enabledIf Evaluator scope which allows to dynamically decide if this preference should be enabled (true) or
+ *  disabled (false).
+ * @param visibleIf Evaluator scope which allows to dynamically decide if this preference should be visible (true) or
+ *  hidden (false).
  *
  * @since 0.1.0
  */
@@ -64,12 +66,15 @@ fun SwitchPreference(
     summary: String? = null,
     summaryOn: String? = null,
     summaryOff: String? = null,
-    showSwitchIcons: Boolean = LocalShowSwitchIcons.current,
+    switchCheckedIcon: ImageVector? = LocalSwitchPrefIcons.current.checked,
+    switchUncheckedIcon: ImageVector? = LocalSwitchPrefIcons.current.unchecked,
     enabledIf: PreferenceDataEvaluator = { true },
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
     val scope = rememberCoroutineScope()
     val prefValue by pref.collectAsState()
+    val checkedIcon = switchCheckedIcon ?: Icons.Filled.Check
+    val uncheckedIcon = switchUncheckedIcon ?: Icons.Filled.Close
 
     Preference(
         onClick = {
@@ -94,21 +99,13 @@ fun SwitchPreference(
                 checked = prefValue,
                 onCheckedChange = null,
                 enabled = LocalIsPrefEnabled.current,
-                thumbContent = if (showSwitchIcons) {
-                    {
-                        Icon(
-                            imageVector = if (prefValue)
-                                Icons.Filled.Check
-                            else Icons.Filled.Close,
-                            contentDescription = null,
-                            modifier = Modifier.size(
-                                SwitchDefaults.IconSize
-                            ),
-                        )
-                    }
-                } else {
-                    null
-                },
+                thumbContent = {
+                    Icon(
+                        imageVector = if (prefValue) checkedIcon else uncheckedIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                }
             )
         },
         enabledIf = enabledIf,
