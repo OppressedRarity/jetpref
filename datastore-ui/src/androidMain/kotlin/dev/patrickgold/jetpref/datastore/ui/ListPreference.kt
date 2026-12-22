@@ -247,6 +247,11 @@ fun <V : Any> ListPreference(
     title: String,
     summarySwitchDisabled: String? = null,
     dialogStrings: DialogPrefStrings = LocalDefaultDialogPrefStrings.current,
+    switchCheckedIcon: ImageVector? =
+        LocalSwitchPrefIcons.current.checked,
+    switchUncheckedIcon: ImageVector? =
+        LocalSwitchPrefIcons.current.unchecked,
+    
     enabledIf: PreferenceDataEvaluator = { true },
     visibleIf: PreferenceDataEvaluator = { true },
     entries: List<ListPreferenceEntry<V>>,
