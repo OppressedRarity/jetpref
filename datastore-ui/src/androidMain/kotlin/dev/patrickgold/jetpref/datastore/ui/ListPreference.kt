@@ -26,9 +26,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -66,18 +66,13 @@ import kotlinx.coroutines.launch
  *
  * @param V The type of the key, cannot be null.
  *
- * @property key The unique key of this entry, which is set as the value for the datastore model's
- *  corresponding [PreferenceData].
- * @property label The text which is used as the entry's list label.
- * @property labelComposer The composer for the [label]. Should return a composable which uses
- *  the passed description.
- * @property description Optional string explaining an entry's purpose or what it does.
- *  Passing a blank string indicates that no description should be shown.
- * @property descriptionComposer The composer for the [description]. Should return a composable
- *  which uses the passed description.
- * @property showDescriptionOnlyIfSelected True if the description should be shown only if the
- *  list entry is selected, false if it should be shown for all entries. This flag does nothing
- *  if the description is a blank string and not showing for this entry.
+ * @property key The unique key for this entry.
+ * @property label The text used as the entry's list label.
+ * @property labelComposer The composer for the [label].
+ * @property description Optional description string.
+ * @property descriptionComposer The composer for the [description].
+ * @property showDescriptionOnlyIfSelected True to show description
+ *  only when selected.
  *
  * @since 0.1.0
  */
@@ -99,6 +94,7 @@ data class ListPreferenceEntry<V : Any>(
  */
 interface ListPreferenceEntriesScope<V : Any> {
     /**
+    fun entry(key: V, label: String)
      * Creates an entry without a description.
      *
      * @since 0.1.0
@@ -213,22 +209,20 @@ fun <V : Any> listPrefEntries(
 }
 
 /**
- * Material list preference which allows the user to select a single entry from a list of entries. Optionally, a switch
- * preference can be provided to enable or disable the list preference's entries.
+ * Material list preference which allows the user to select a single entry from a list. Optionally, a switch can enable/disable entries.
  *
  * @param listPref The [PreferenceData] for the list preference.
- * @param switchPref The [PreferenceData] for the switch preference. If null, no switch will be shown.
- * @param modifier Modifier to be applied to the underlying list item.
+ * @param switchPref The [PreferenceData] for the switch. Null = no switch.
+ * @param modifier Modifier for the underlying list item.
+ * @param shapes Optional [ListItemShapes].
  * @param icon The [ImageVector] of the list entry.
- * @param iconSpaceReserved Whether the icon space should be reserved even if no icon is provided.
- * @param title The title of this preference, shown as the list item primary text (max 1 line).
- * @param summarySwitchDisabled The summary of this preference if the switch is disabled. If this is
- *  specified it will override the auto-generated summary. Shown as the list item secondary text (max 2 lines).
- * @param dialogStrings The dialog strings to use for this dialog. Defaults to the current dialog prefs set.
- * @param enabledIf Evaluator scope which allows to dynamically decide if this preference should be enabled (true) or
- *  disabled (false).
- * @param visibleIf Evaluator scope which allows to dynamically decide if this preference should be visible (true) or
- *  hidden (false).
+ * @param iconSpaceReserved Whether to reserve icon space.
+ * @param title The title of this preference.
+ * @param summarySwitchDisabled Summary when the switch is off.
+ * @param dialogStrings Dialog strings to use.
+ * @param showSwitchIcons Whether to show check/cross icons on switches.
+ * @param enabledIf Evaluator for dynamic enabled state.
+ * @param visibleIf Evaluator for dynamic visible state.
  * @param entries The list of list preference entries.
  *
  * @since 0.1.0
@@ -246,25 +240,19 @@ fun <V : Any> ListPreference(
     iconSpaceReserved: Boolean = LocalIconSpaceReserved.current,
     title: String,
     summarySwitchDisabled: String? = null,
-    dialogStrings: DialogPrefStrings = LocalDefaultDialogPrefStrings.current,
-    switchCheckedIcon: ImageVector? =
-        LocalSwitchPrefIcons.current.checked,
-    switchUncheckedIcon: ImageVector? =
-        LocalSwitchPrefIcons.current.unchecked,
-    
+    dialogStrings: DialogPrefStrings =
+        LocalDefaultDialogPrefStrings.current,
+    showSwitchIcons: Boolean = LocalShowSwitchIcons.current,
     enabledIf: PreferenceDataEvaluator = { true },
     visibleIf: PreferenceDataEvaluator = { true },
     entries: List<ListPreferenceEntry<V>>,
 ) {
     val scope = rememberCoroutineScope()
     val listPrefValue by listPref.collectAsState()
-    val switchPrefValue = switchPref?.collectAsState() // can't use delegate because nullable
+    val switchPrefValue = switchPref?.collectAsState()
     val (tmpListPrefValue, setTmpListPrefValue) = remember { mutableStateOf(listPref.get()) }
     val (tmpSwitchPrefValue, setTmpSwitchPrefValue) = remember { mutableStateOf(false) }
     var isDialogOpen by remember { mutableStateOf(false) }
-
-    val checkedIcon = switchCheckedIcon ?: Icons.Filled.Check
-    val uncheckedIcon = switchUncheckedIcon ?: Icons.Filled.Close
 
     Preference(
         modifier = modifier,
@@ -272,11 +260,14 @@ fun <V : Any> ListPreference(
         icon = icon,
         iconSpaceReserved = iconSpaceReserved,
         title = title,
-        summary = if (switchPrefValue?.value == true || switchPrefValue == null) {
-            entries.find {
-                it.key == listPrefValue
-            }?.label ?: "!! invalid !!"
-        } else { summarySwitchDisabled },
+        summary = if (switchPrefValue?.value == true ||
+            switchPrefValue == null
+        ) {
+            entries.find { it.key == listPrefValue }?.label
+                ?: "!! invalid !!"
+        } else {
+            summarySwitchDisabled
+        },
         trailing = {
             if (switchPrefValue != null) {
                 val dividerColor = MaterialTheme.colorScheme.outlineVariant
@@ -308,14 +299,23 @@ fun <V : Any> ListPreference(
                         checked = switchPrefValue.value,
                         onCheckedChange = null,
                         enabled = LocalIsPrefEnabled.current,
-                        thumbContent = {
-                            Icon(
-                                imageVector = if (switchPrefValue.value) checkedIcon
-                                else uncheckedIcon,
-                                contentDescription = null,
-                                modifier = Modifier.size(SwitchDefaults.IconSize),
+                        thumbContent = if (showSwitchIcons) {
+                            {
+                                Icon(
+                                    imageVector =
+                                        if (switchPrefValue.value)
+                                            Icons.Filled.Check
+                                        else
+                                            Icons.Filled.Close,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(
+                                        SwitchDefaults.IconSize
+                                    ),
                                 )
-                        }
+                            }
+                        } else {
+                            null
+                        },
                     )
                 }
             }
@@ -361,14 +361,23 @@ fun <V : Any> ListPreference(
                         checked = tmpSwitchPrefValue,
                         onCheckedChange = { setTmpSwitchPrefValue(it) },
                         enabled = true,
-                        thumbContent = {
-                            Icon(
-                                imageVector = if (tmpSwitchPrefValue) checkedIcon
-                                else uncheckedIcon,
-                                contentDescription = null,
-                                modifier = Modifier.size(SwitchDefaults.IconSize),
+                        thumbContent = if (showSwitchIcons) {
+                            {
+                                Icon(
+                                    imageVector =
+                                        if (tmpSwitchPrefValue)
+                                            Icons.Filled.Check
+                                        else
+                                            Icons.Filled.Close,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(
+                                        SwitchDefaults.IconSize
+                                    ),
                                 )
-                        }
+                            }
+                        } else {
+                            null
+                        },
                     )
                 }
             },
