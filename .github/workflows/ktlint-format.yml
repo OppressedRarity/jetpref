@@ -1,7 +1,7 @@
 name: ktlint-format
 on:
   push:
-    branches: [patch-1-dev]
+    branches: [patch-ktlint]
   workflow_dispatch:
 
 jobs:
@@ -23,10 +23,10 @@ jobs:
 
       - name: Format
         run: ktlint --format \
-          ""**/jetpref/datastore/ui/*.kt""
+
       - name: Commit
         if: github.event_name == 'push'
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "ktlint format"
-          branch: patch-1-dev
+          branch: patch-ktlint
