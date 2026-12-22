@@ -64,12 +64,26 @@ val LocalIsPrefEnabled = staticCompositionLocalOf { true }
 val LocalIsPrefVisible = staticCompositionLocalOf { true }
 
 /**
- * Composition local controlling whether switch preferences show
- * check/cross thumb icons.
+ * Holds the icons to use for switch preference thumbs.
+ *
+ * @property checked The icon shown when the switch is on.
+ * @property unchecked The icon shown when the switch is off.
  *
  * @since 0.6.0
  */
-val LocalShowSwitchIcons = staticCompositionLocalOf { true }
+data class SwitchPrefIcons(
+    val checked: ImageVector? = null,
+    val unchecked: ImageVector? = null,
+)
+
+/**
+ * Composition local for customizable switch thumb icons.
+ * If not provided, defaults to check/cross icons.
+ *
+ * @since 0.6.0
+ */
+val LocalSwitchPrefIcons =
+    staticCompositionLocalOf { SwitchPrefIcons() }
 
 /**
  * Preference UI scope which allows access to the current datastore model.
@@ -84,17 +98,19 @@ class PreferenceUiScope<T : PreferenceModel>(
 ) : ColumnScope by columnScope
 
 /**
- * Material preference layout which allows for easy access to the
- * preference datastore.
- * All preference composables within this layout will make use of
- * the provided datastore automatically.
+ * Material preference layout which allows for easy access to the preference datastore.
+ * All preference composables within this layout will make use of the provided datastore
+ * automatically.
  *
  * @param dataStore The cached preference datastore model of your app.
  * @param modifier Modifier to be applied to this layout.
- * @param iconSpaceReserved Global setting if all sub-preference composables
- *  should reserve an additional space if no icon is specified.
- * @param enabledIf Evaluator scope for dynamic enabled state.
- * @param visibleIf Evaluator scope for dynamic visible state.
+ * @param iconSpaceReserved Global setting if all sub-preference composables should reserve
+ *  an additional space if no icon is specified. Can be overridden for each individual preference
+ *  composable.
+ * @param enabledIf Evaluator scope which allows to dynamically decide if this preference layout
+ *  should be enabled (true) or disabled (false).
+ * @param visibleIf Evaluator scope which allows to dynamically decide if this preference layout
+ *  should be visible (true) or hidden (false).
  * @param content The content of this preference layout.
  *
  * @since 0.1.0
@@ -125,13 +141,19 @@ fun <T : PreferenceModel> PreferenceLayout(
 }
 
 /**
- * Material preference layout with a default scroll modifier.
+ * Material preference layout which allows for easy access to the preference datastore.
+ * All preference composables within this layout will make use of the provided datastore
+ * automatically. Additionally, this layout also provides a default scroll modifier.
  *
  * @param dataStore The cached preference datastore model of your app.
  * @param modifier Modifier to be applied to this layout.
- * @param iconSpaceReserved Global setting for icon space reservation.
- * @param enabledIf Evaluator scope for dynamic enabled state.
- * @param visibleIf Evaluator scope for dynamic visible state.
+ * @param iconSpaceReserved Global setting if all sub-preference composables should reserve
+ *  an additional space if no icon is specified. Can be overridden for each individual preference
+ *  composable.
+ * @param enabledIf Evaluator scope which allows to dynamically decide if this preference layout
+ *  should be enabled (true) or disabled (false).
+ * @param visibleIf Evaluator scope which allows to dynamically decide if this preference layout
+ *  should be visible (true) or hidden (false).
  * @param content The content of this preference layout.
  *
  * @since 0.1.0
@@ -160,10 +182,15 @@ fun <T : PreferenceModel> ScrollablePreferenceLayout(
  *
  * @param modifier Modifier to be applied to this group.
  * @param icon The [ImageVector] of the group title.
- * @param iconSpaceReserved Whether to reserve icon space.
+ * @param iconSpaceReserved If the space at the start of the list item should be reserved (blank
+ *  space) if no `icon` is provided. Also acts as a local setting if all sub-preference composables
+ *  should reserve an additional space if no icon is specified. It Can be overridden for each
+ *  preference composable.
  * @param title The title of this preference group.
- * @param enabledIf Evaluator scope for dynamic enabled state.
- * @param visibleIf Evaluator scope for dynamic visible state.
+ * @param enabledIf Evaluator scope which allows to dynamically decide if this preference layout
+ *  should be enabled (true) or disabled (false).
+ * @param visibleIf Evaluator scope which allows to dynamically decide if this preference layout
+ *  should be visible (true) or hidden (false).
  * @param content The content of this preference group.
  *
  * @since 0.1.0
